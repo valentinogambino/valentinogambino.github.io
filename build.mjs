@@ -26,6 +26,7 @@ const EDGE_PATHS = [
 const cv = JSON.parse(readFileSync(join(ROOT, 'data/cv.json'), 'utf8'));
 // Plantilla del documento MIT (PDF, Word y página del CV académico). La portada web es src/template.html.
 const printTemplate = readFileSync(join(ROOT, 'src/print.html'), 'utf8');
+const webTemplate = readFileSync(join(ROOT, 'src/template.html'), 'utf8');
 
 const esc = (s) => String(s)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -137,6 +138,168 @@ const sections = {
     .map((c) => `<p>${esc(`${t(c.name, lang)}. ${c.issuer}, ${t(c.date, lang)}.`)}</p>`).join('\n'),
 };
 
+// ---------- Portada web (resumes publicados) ----------
+
+const WEB_ROOT = '/'; // las rutas de la web se resuelven contra la raíz del sitio
+
+// Ruta relativa entre dos rutas del sitio ("/resume/en/" -> "/resume/x.pdf" = "../x.pdf").
+function relHref(from, to) {
+  const a = from.split('/').filter(Boolean);
+  const b = to.split('/').filter(Boolean);
+  const isDir = to.endsWith('/');
+  const target = isDir ? b : b.slice(0, -1);
+  let i = 0;
+  while (i < a.length && i < target.length && a[i] === target[i]) i++;
+  const down = target.slice(i).join('/');
+  const tail = isDir ? '' : b.at(-1);
+  return '../'.repeat(a.length - i) + (down ? `${down}/` : '') + tail || './';
+}
+
+// Cifras de la franja: salen de education.*.progress, languages y start/end de la entrada.
+// Una cifra sin dato no se renderiza.
+function webStats(doc, lang, W) {
+  return (doc.stats ?? []).map((s) => {
+    if (s.kind === 'progress') {
+      const e = cv.education[s.education];
+      if (!e?.progress) return null;
+      return { value: String(e.progress.approved), unit: `/${e.progress.total}`,
+        label: W.statCourses.replace('{degree}', t(e.degree, lang)) };
+    }
+    if (s.kind === 'language') {
+      const l = cv.languages.find((x) => x.name.en === s.language);
+      if (!l) return null;
+      const [value, ...rest] = t(l.level, lang).split(', ');
+      return { value, unit: '', label: rest.length ? `${t(l.name, lang)} · ${rest.join(' ')}` : t(l.name, lang) };
+    }
+    if (s.kind === 'years') {
+      const e = cv.education[s.education];
+      const years = Number(e?.end) - Number(e?.start);
+      if (!(years > 0)) return null;
+      return { value: String(years), unit: '', label: W.statYears.replace('{degree}', t(e.degree, lang)) };
+    }
+    return null;
+  }).filter(Boolean);
+}
+
+function webEntry({ title, meta, when, courses, bullets = [] }, L) {
+  return `<article class="entry">
+<div class="entry-main">
+<h3>${esc(title)}</h3>${meta.filter(Boolean).map((m) => `\n<p>${esc(m)}</p>`).join('')}${courses?.length
+    ? `\n<p class="courses"><b>${esc(L.coursework)}:</b> ${courses.map(esc).join(', ')}</p>` : ''}${bullets.length
+    ? `\n<ul>\n${bullets.map((b) => `<li>${esc(b)}</li>`).join('\n')}\n</ul>` : ''}
+</div>
+<p class="when">${esc(when)}</p>
+</article>`;
+}
+
+const webSections = {
+  education: (doc, lang, L) => doc.educationOrder.map((key) => {
+    const e = cv.education[key];
+    const merged = Object.entries(doc.educationMerge ?? {})
+      .filter(([, into]) => into === key).map(([from]) => t(cv.education[from].mergedNote, lang));
+    const facts = [t(e.detail, lang), e.gpa != null && L.gpa.replace('{gpa}', decimal(e.gpa, lang)), ...merged]
+      .filter(Boolean).map(sentence).join(' ');
+    return webEntry({
+      title: t(e.degree, lang),
+      meta: [t(e.institution, lang), facts],
+      when: e.expected ? `${e.start} · ${L.expected.replace('{year}', e.expected)}` : period(e.start, e.end, L),
+      courses: coursework(e, doc.coursework, lang),
+    }, L);
+  }).join('\n'),
+
+  experience: (doc, lang, L) => cv.experience.filter((x) => inDoc(x, doc)).map((x) => webEntry({
+    title: t(x.role, lang),
+    meta: [[t(x.org, lang), t(x.location, lang)].filter(Boolean).join(' · ')],
+    when: period(x.start, x.end, L),
+    bullets: t(x.bullets, lang) ?? [],
+  }, L)).join('\n'),
+
+  projects: (doc, lang, L) => cv.projects.filter((p) => inDoc(p, doc)).map((p) => webEntry({
+    title: t(p.title, lang),
+    meta: [(p.tools ?? []).map((x) => t(x, lang)).join(', ')],
+    when: p.end ? period(p.start, p.end, L) : p.start,
+    bullets: t(p.bullets, lang) ?? [],
+  }, L)).join('\n'),
+
+  skills: (doc, lang, L) => {
+    const groups = doc.skillOrder.map((key) => {
+      const g = cv.skills[key];
+      return [t(g.label, lang), g.items.filter((i) => inDoc(i, doc)).map((i) => t(i, lang)).join(', ')];
+    });
+    groups.push([L.languages, languagesLine(lang)]);
+    return `<dl class="skills">\n${groups.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('\n')}\n</dl>`;
+  },
+};
+
+function renderWeb(key, lang, { meta }) {
+  const doc = { ...cv.documents[key], id: key };
+  const L = cv.labels[lang];
+  const W = L.web;
+  const other = lang === 'es' ? 'en' : 'es';
+  const dir = (id, l) => WEB_ROOT + cv.documents[id].path + (l === 'en' ? 'en/' : '');
+  const here = dir(key, lang);
+  const root = relHref(here, '/');
+  const file = (paper, ext) => relHref(here, `${WEB_ROOT}${doc.path}${doc.file[lang]}-${paper}.${ext}`);
+
+  const parts = cv.name.split(' ');
+  const brand = [...parts.slice(0, -1).map((p) => `${p[0]}.`), parts.at(-1)].join(' ');
+  const name = `<span>${esc(parts[0])}</span> <span>${esc(parts.slice(1).join(' '))}</span>`;
+
+  const section = (id, html, wrapClass) => html && [id, `<section class="sec" id="s-${id}" aria-labelledby="h-${id}">
+<h2 class="sec-label" id="h-${id}">${esc(W.headings[id])}</h2>
+<div class="sec-body">
+<div class="${wrapClass}">
+${html}
+</div>
+</div>
+</section>`];
+  const rendered = [
+    ...doc.sections.map((id) => section(id, webSections[id](doc, lang, L), id === 'skills' ? 'plain' : 'entries')),
+  ];
+  const links = [
+    [L.pdfA4, file('a4', 'pdf')], [L.pdfLetter, file('letter', 'pdf')],
+    [L.docxA4, file('a4', 'docx')], [L.docxLetter, file('letter', 'docx')],
+  ].map(([label, href]) => `<a href="${esc(href)}" download>${esc(label)} <span aria-hidden="true">↓</span></a>`);
+  if (doc.counterpart) {
+    links.push(`<a class="wide" href="${esc(relHref(here, dir(doc.counterpart, lang)))}">${esc(W.versionLink[doc.counterpart])} <span aria-hidden="true">→</span></a>`);
+  }
+  rendered.push(section('downloads', `<div class="downloads">\n${links.join('\n')}\n</div>`, 'plain'));
+  const present = rendered.filter(Boolean);
+
+  const nav = [
+    ...present.map(([id]) => `<a href="#s-${id}">${esc(W.headings[id])}</a>`),
+    `<a href="${esc(relHref(here, dir(key, other)))}" hreflang="${other}" lang="${other}" aria-label="${esc(L.otherLang)}">${esc(W.otherLangShort)}</a>`,
+  ];
+
+  const stats = webStats(doc, lang, W);
+  const statsHtml = stats.length ? `<ul class="stats" aria-label="${esc(W.statsLabel)}">\n${stats.map((s) =>
+    `<li class="stat"><p class="stat-n">${esc(s.value)}${s.unit ? `<span>${esc(s.unit)}</span>` : ''}</p><p class="stat-l">${esc(s.label)}</p></li>`).join('\n')}\n</ul>` : '';
+
+  const c = cv.contact;
+  const actions = [
+    `<a class="btn btn-solid" href="${esc(file(W.heroPaper, 'pdf'))}" download><span>${esc(W.downloadCv)}</span> <span aria-hidden="true">↓</span></a>`,
+    `<a class="btn btn-line" href="mailto:${esc(c.email)}"><span>${esc(c.email)}</span> <span aria-hidden="true">→</span></a>`,
+    c.linkedin && `<a class="text-link" href="${esc(c.linkedin)}" rel="me noopener">${esc(W.linkedin)}</a>`,
+  ].filter(Boolean).join('\n');
+
+  const date = `${L.months[now.getMonth()]}${lang === 'es' ? ' de ' : ' '}${now.getFullYear()}`;
+  const lead = W.lead[key];
+  const vars = {
+    lang, root,
+    title: `${cv.name} — ${L.kind[doc.kind]}${L.variant[key]}`,
+    description: `${cv.name}. ${lead}`,
+    meta,
+    skip: W.skip, navLabel: W.navLabel, brand,
+    nav: nav.join('\n'),
+    location: t(c.location, lang), name, lead, actions,
+    stats: statsHtml,
+    sections: present.map(([, html]) => html).join('\n'),
+    updated: W.updatedIn.replace('{date}', date),
+  };
+  const raw = new Set(['meta', 'nav', 'name', 'actions', 'stats', 'sections']);
+  return webTemplate.replace(/\{\{(\w+)\}\}/g, (_, k) => (raw.has(k) ? vars[k] : esc(vars[k])));
+}
+
 function render(key, lang) {
   const doc = { ...cv.documents[key], id: key };
   const L = cv.labels[lang];
@@ -204,7 +367,7 @@ ${html}
   };
   const raw = new Set(['meta', 'controls', 'body']);
   const fill = (tpl, v) => tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => (raw.has(k) ? v[k] : esc(v[k])));
-  const html = fill(printTemplate, vars);
+  const html = doc.kind === 'resume' ? renderWeb(key, lang, { meta: meta.join('\n') }) : fill(printTemplate, vars);
   const out = join(outRoot, path, 'index.html');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
@@ -217,6 +380,8 @@ ${html}
   return {
     docx,
     key, lang, kind: doc.kind, html: out,
+    // El PDF del resume sale de este HTML (en el directorio temporal), no de la página publicada.
+    printHtml: doc.kind === 'resume' ? fill(printTemplate, { ...vars, root: '' }) : null,
     text: documentText(body),
     pdfs: Object.keys(PAPERS).map((paper) => ({ paper, file: join(outRoot, doc.path, file(paper)) })),
   };
@@ -257,8 +422,10 @@ function scrubPdfInfo(pdfFile) {
 for (const dir of Object.values(OUT)) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  copyFileSync(join(ROOT, 'src/print.css'), join(dir, 'styles.css'));
 }
+// docs/ lleva la portada web; local/ (CV académico) sigue con la hoja del documento MIT.
+copyFileSync(join(ROOT, 'src/styles.css'), join(OUT.publish, 'styles.css'));
+copyFileSync(join(ROOT, 'src/print.css'), join(OUT.local, 'styles.css'));
 writeFileSync(join(OUT.publish, '.nojekyll'), '');
 // La raíz del sitio queda para el portfolio; mientras tanto redirige al resume.
 writeFileSync(join(OUT.publish, 'index.html'), `<!doctype html>

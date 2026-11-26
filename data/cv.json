@@ -20,7 +20,14 @@
       "educationMerge": { "utnMec": "uca" },
       "progress": false,
       "coursework": "ing",
-      "skillOrder": ["cad", "manufacturing", "programming", "data", "office"]
+      "skillOrder": ["cad", "manufacturing", "programming", "data", "office"],
+      "counterpart": "dev",
+      "stats": [
+        { "kind": "progress", "education": "uca" },
+        { "kind": "progress", "education": "tup" },
+        { "kind": "language", "language": "English" },
+        { "kind": "years", "education": "ips" }
+      ]
     },
     "dev": {
       "kind": "resume",
@@ -33,7 +40,14 @@
       "educationMerge": { "utnMec": "uca" },
       "progress": false,
       "coursework": "dev",
-      "skillOrder": ["programming", "data", "office", "designDev"]
+      "skillOrder": ["programming", "data", "office", "designDev"],
+      "counterpart": "ing",
+      "stats": [
+        { "kind": "progress", "education": "tup" },
+        { "kind": "progress", "education": "uca" },
+        { "kind": "language", "language": "English" },
+        { "kind": "years", "education": "ips" }
+      ]
     },
     "cv": {
       "kind": "cv",
@@ -205,6 +219,25 @@
       "otherLang": "English",
       "controls": "Idioma y descarga",
       "updated": "Actualizado",
+      "web": {
+        "skip": "Saltar al contenido",
+        "navLabel": "Secciones",
+        "otherLangShort": "EN",
+        "headings": { "education": "Formación", "experience": "Experiencia", "projects": "Proyectos", "skills": "Habilidades", "downloads": "Descargas" },
+        "lead": {
+          "ing": "Técnico Mecánico que estudia Ingeniería Industrial y la Tecnicatura Universitaria en Programación en paralelo.",
+          "dev": "Estudiante de la Tecnicatura Universitaria en Programación, con Ingeniería Industrial en paralelo. Técnico Mecánico."
+        },
+        "statsLabel": "En números",
+        "statCourses": "materias de {degree}",
+        "statYears": "años de estudio: {degree}",
+        "heroPaper": "a4",
+        "downloadCv": "Descargar CV (PDF)",
+        "linkedin": "LinkedIn",
+        "versionLink": { "ing": "Versión Ingeniería", "dev": "Versión Desarrollo" },
+        "updatedIn": "Actualizado en {date}",
+        "locale": "es_AR"
+      },
       "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
     },
     "en": {
@@ -240,6 +273,25 @@
       "otherLang": "Español",
       "controls": "Language and download",
       "updated": "Updated",
+      "web": {
+        "skip": "Skip to content",
+        "navLabel": "Sections",
+        "otherLangShort": "ES",
+        "headings": { "education": "Education", "experience": "Experience", "projects": "Projects", "skills": "Skills", "downloads": "Downloads" },
+        "lead": {
+          "ing": "Mechanical Technician studying Industrial Engineering and a University Technical Degree in Programming in parallel.",
+          "dev": "Student in a University Technical Degree in Programming, with Industrial Engineering in parallel. Mechanical Technician."
+        },
+        "statsLabel": "By the numbers",
+        "statCourses": "courses in {degree}",
+        "statYears": "years of study: {degree}",
+        "heroPaper": "letter",
+        "downloadCv": "Download resume (PDF)",
+        "linkedin": "LinkedIn",
+        "versionLink": { "ing": "Engineering version", "dev": "Software version" },
+        "updatedIn": "Updated {date}",
+        "locale": "en_US"
+      },
       "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
     }
   }
