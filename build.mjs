@@ -231,6 +231,29 @@ const webSections = {
   },
 };
 
+// Metadatos para buscadores y redes (Open Graph, Twitter) y el JSON-LD Person (sin email ni teléfono).
+// Solo en documentos indexables: la versión Desarrollo se comparte por link y lleva noindex.
+function webSeo(doc, lang, L, { title, description }) {
+  const url = (l) => cv.siteUrl + doc.path + (l === 'en' ? 'en/' : '');
+  const other = lang === 'es' ? 'en' : 'es';
+  const og = (p, v) => `<meta property="${p}" content="${esc(v)}">`;
+  const tags = [
+    og('og:type', 'website'), og('og:site_name', cv.name), og('og:title', title), og('og:description', description),
+    og('og:url', url(lang)), og('og:locale', L.web.locale), og('og:locale:alternate', cv.labels[other].web.locale),
+    '<meta name="twitter:card" content="summary">',
+    `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(description)}">`,
+  ];
+  const schools = [...new Set(Object.values(cv.education).map((e) => t(e.institution, lang)))];
+  const person = {
+    '@context': 'https://schema.org', '@type': 'Person', name: cv.name, url: url(lang),
+    ...(cv.contact.linkedin ? { sameAs: [cv.contact.linkedin] } : {}),
+    alumniOf: schools.map((name) => ({ '@type': 'EducationalOrganization', name })),
+    knowsLanguage: cv.languages.map((l) => t(l.name, lang)),
+  };
+  const json = JSON.stringify(person).replaceAll('<', String.raw`\u003c`);
+  return { tags, jsonld: `<script type="application/ld+json">${json}</script>` };
+}
+
 function renderWeb(key, lang, { meta }) {
   const doc = { ...cv.documents[key], id: key };
   const L = cv.labels[lang];
@@ -284,11 +307,13 @@ ${html}
 
   const date = `${L.months[now.getMonth()]}${lang === 'es' ? ' de ' : ' '}${now.getFullYear()}`;
   const lead = W.lead[key];
+  const title = `${cv.name} — ${L.kind[doc.kind]}${L.variant[key]}`;
+  const description = `${cv.name}. ${lead}`;
+  const seo = doc.index ? webSeo(doc, lang, L, { title, description }) : { tags: [], jsonld: '' };
   const vars = {
-    lang, root,
-    title: `${cv.name} — ${L.kind[doc.kind]}${L.variant[key]}`,
-    description: `${cv.name}. ${lead}`,
-    meta,
+    lang, root, title, description,
+    meta: [meta, ...seo.tags].join('\n'),
+    jsonld: seo.jsonld,
     skip: W.skip, navLabel: W.navLabel, brand,
     nav: nav.join('\n'),
     location: t(c.location, lang), name, lead, actions,
@@ -296,7 +321,7 @@ ${html}
     sections: present.map(([, html]) => html).join('\n'),
     updated: W.updatedIn.replace('{date}', date),
   };
-  const raw = new Set(['meta', 'nav', 'name', 'actions', 'stats', 'sections']);
+  const raw = new Set(['meta', 'jsonld', 'nav', 'name', 'actions', 'stats', 'sections']);
   return webTemplate.replace(/\{\{(\w+)\}\}/g, (_, k) => (raw.has(k) ? vars[k] : esc(vars[k])));
 }
 
@@ -333,7 +358,8 @@ ${html}
     const url = (l) => cv.siteUrl + doc.path + (l === 'en' ? 'en/' : '');
     meta.push(`<link rel="canonical" href="${esc(url(lang))}">`,
       `<link rel="alternate" hreflang="${lang}" href="${esc(url(lang))}">`,
-      `<link rel="alternate" hreflang="${other}" href="${esc(url(other))}">`);
+      `<link rel="alternate" hreflang="${other}" href="${esc(url(other))}">`,
+      `<link rel="alternate" hreflang="x-default" href="${esc(url('es'))}">`);
   }
   // El CV lleva nombre y número de página desde la segunda hoja, como los Sample CVs.
   if (doc.kind === 'cv') {
@@ -425,6 +451,7 @@ for (const dir of Object.values(OUT)) {
 }
 // docs/ lleva la portada web; local/ (CV académico) sigue con la hoja del documento MIT.
 copyFileSync(join(ROOT, 'src/styles.css'), join(OUT.publish, 'styles.css'));
+copyFileSync(join(ROOT, 'src/favicon.svg'), join(OUT.publish, 'favicon.svg'));
 copyFileSync(join(ROOT, 'src/print.css'), join(OUT.local, 'styles.css'));
 writeFileSync(join(OUT.publish, '.nojekyll'), '');
 // La raíz del sitio queda para el portfolio; mientras tanto redirige al resume.
