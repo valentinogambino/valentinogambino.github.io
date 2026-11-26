@@ -60,11 +60,11 @@
       "start": "2026",
       "end": null,
       "expected": "2030",
-      "progress": { "approved": 9, "total": 62 },
+      "progress": { "approved": 12, "total": 62 },
       "gpa": null,
       "detail": null,
       "coursework": {
-        "ing": { "es": ["Representación Gráfica", "Física I", "Probabilidad y Estadística"], "en": ["Engineering Graphics", "Physics I", "Probability and Statistics"] },
+        "ing": { "es": ["Representación Gráfica", "Mecánica", "Probabilidad y Estadística"], "en": ["Engineering Graphics", "Mechanics", "Probability and Statistics"] },
         "dev": { "es": [], "en": [] }
       }
     },
