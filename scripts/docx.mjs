@@ -5,7 +5,7 @@
 import { deflateRawSync, crc32 } from 'node:zlib';
 
 const PAGE = { a4: { w: 11906, h: 16838 }, letter: { w: 12240, h: 15840 } }; // twips
-const MARGIN = 1080; // 0,75", igual que @page en styles.css
+const MARGIN = 1080; // 0,75", igual que @page en print.css
 
 const decode = (s) => s
   .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');

@@ -24,7 +24,8 @@ const EDGE_PATHS = [
 ];
 
 const cv = JSON.parse(readFileSync(join(ROOT, 'data/cv.json'), 'utf8'));
-const template = readFileSync(join(ROOT, 'src/template.html'), 'utf8');
+// Plantilla del documento MIT (PDF, Word y página del CV académico). La portada web es src/template.html.
+const printTemplate = readFileSync(join(ROOT, 'src/print.html'), 'utf8');
 
 const esc = (s) => String(s)
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -202,7 +203,8 @@ ${html}
     body,
   };
   const raw = new Set(['meta', 'controls', 'body']);
-  const html = template.replace(/\{\{(\w+)\}\}/g, (_, k) => (raw.has(k) ? vars[k] : esc(vars[k])));
+  const fill = (tpl, v) => tpl.replace(/\{\{(\w+)\}\}/g, (_, k) => (raw.has(k) ? v[k] : esc(v[k])));
+  const html = fill(printTemplate, vars);
   const out = join(outRoot, path, 'index.html');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
@@ -255,7 +257,7 @@ function scrubPdfInfo(pdfFile) {
 for (const dir of Object.values(OUT)) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  copyFileSync(join(ROOT, 'src/styles.css'), join(dir, 'styles.css'));
+  copyFileSync(join(ROOT, 'src/print.css'), join(dir, 'styles.css'));
 }
 writeFileSync(join(OUT.publish, '.nojekyll'), '');
 // La raíz del sitio queda para el portfolio; mientras tanto redirige al resume.
@@ -302,9 +304,15 @@ if (!process.argv.includes('--no-pdf')) {
   const tmp = mkdtempSync(join(tmpdir(), 'cv-build-'));
   const failures = [];
   try {
+    copyFileSync(join(ROOT, 'src/print.css'), join(tmp, 'styles.css'));
     for (const p of pages) {
+      let source = p.html;
+      if (p.printHtml) {
+        source = join(tmp, `${p.key}-${p.lang}.html`);
+        writeFileSync(source, p.printHtml);
+      }
       for (const { paper, file } of p.pdfs) {
-        printPdf(p.html, paper, file, tmp);
+        printPdf(source, paper, file, tmp);
         failures.push(...checkAts(file, p.text, MAX_PAGES[p.kind], { order: p.kind === 'resume' }).map((f) => `${relative(ROOT, file)}: ${f}`));
       }
     }
