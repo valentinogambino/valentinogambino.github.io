@@ -2,14 +2,18 @@
 
 ## Platform
 
-web + PDF
+web (portada) + PDF y Word
 
 ## Stack
 
 HTML y CSS estáticos, sin framework y sin JS en la página. `build.mjs` (Node 24,
 sin dependencias) convierte `data/cv.json` en `docs/` (público, GitHub Pages en
-`valentinogambino.github.io/resume/`) y `local/` (privado). Los PDF los imprime Edge
-headless en A4 y en Carta; la prueba ATS usa `pdftotext`.
+`valentinogambino.github.io/resume/`) y `local/` (privado). La web de los resumes es
+una portada ("Editorial suizo": `src/template.html` + `src/styles.css`) con hero,
+cifras, formación, habilidades y descargas. El documento MIT (`src/print.html` +
+`src/print.css`) es la fuente de los PDF (Edge headless, A4 y Carta), del Word y de
+la prueba ATS (`pdftotext`); el HTML imprimible de los resumes no se publica. El CV
+académico (local) usa solo la plantilla de documento.
 
 ## Users
 

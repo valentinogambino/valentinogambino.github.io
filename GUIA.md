@@ -198,7 +198,8 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
   la web es pública y la política de datos de `CLAUDE.md` tiene prioridad.
 - **Fechas:** en los estudios en curso va el egreso previsto ("Egreso
   previsto: 2030" / "Expected 2030"), por ahora sin mes.
-- **Sin JS** en las páginas; la web muestra el mismo documento que el PDF.
+- **Sin JS** en las páginas. La web ya no es el mismo documento que el PDF (ver "Web").
+- **Web:** la web es una portada con diseño propio; el documento imprimible (PDF y Word) sigue las reglas de MIT.
 - **Avance de carrera ("9 de 62 materias"):** solo en el CV académico. En los
   resumes no va: pone el foco en lo que falta, y MIT pide la fecha de egreso
   esperado, que la reemplaza cuando exista.
