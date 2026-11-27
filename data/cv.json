@@ -16,7 +16,7 @@
       "publish": true,
       "index": true,
       "file": { "es": "cv-valentino-gambino", "en": "resume-valentino-gambino" },
-      "sections": ["profile", "education", "experience", "projects", "skills", "activities", "certifications"],
+      "sections": ["profile", "education", "experience", "projects", "skills", "activities"],
       "languagesInSkills": true,
       "profile": {
         "es": "Técnico Mecánico y estudiante de Ingeniería Industrial (UCA) y Programación (UTN), con formación en CAD/CAM, CNC y desarrollo de software. Inglés B2. Busca una pasantía en ingeniería o desarrollo de software.",
@@ -41,7 +41,7 @@
       "publish": true,
       "index": false,
       "file": { "es": "cv-valentino-gambino-dev", "en": "resume-valentino-gambino-dev" },
-      "sections": ["profile", "skills", "projects", "experience", "education", "activities", "certifications"],
+      "sections": ["profile", "skills", "projects", "experience", "education", "activities"],
       "languagesInSkills": true,
       "profile": {
         "es": "Estudiante de Programación (UTN) e Ingeniería Industrial (UCA). Programa en Python y JavaScript, con Node.js, Next.js y SQL; usa Git, Linux y Docker. Inglés B2. Busca una pasantía en desarrollo de software.",
@@ -127,7 +127,7 @@
       "gpa": null,
       "detail": null,
       "coursework": {
-        "ing": { "es": [], "en": [] },
+        "ing": { "es": ["Representación Gráfica", "Mecánica", "Probabilidad y Estadística"], "en": ["Engineering Graphics", "Mechanics", "Probability and Statistics"] },
         "dev": { "es": [], "en": [] }
       }
     },
@@ -156,8 +156,8 @@
       "gpa": 7.86,
       "detail": { "es": "7 materias aprobadas, acreditadas por equivalencia en Ingeniería Industrial.", "en": "7 courses passed, credited toward Industrial Engineering." },
       "mergedNote": {
-        "es": "Incluye estudios previos de Ingeniería Mecánica (UTN, 2024–2025): 7 materias acreditadas, promedio 7,86/10.",
-        "en": "Includes previous Mechanical Engineering studies (UTN, 2024–2025): 7 courses credited, GPA 7.86/10."
+        "es": "Incluye estudios previos de Ingeniería Mecánica (Universidad Tecnológica Nacional, 2024–2025): 7 materias acreditadas, promedio 7,86/10.",
+        "en": "Includes previous Mechanical Engineering studies (National Technological University, 2024–2025): 7 courses credited, GPA 7.86/10."
       },
       "coursework": {
         "ing": { "es": ["Ingeniería Mecánica I", "Física I", "Análisis Matemático I"], "en": ["Mechanical Engineering I", "Physics I", "Calculus I"] },
@@ -174,7 +174,7 @@
       "gpa": 7.52,
       "detail": { "es": "Escuela técnica de la Universidad Nacional de Rosario.", "en": "Technical school of the National University of Rosario." },
       "coursework": {
-        "ing": { "es": [], "en": [] },
+        "ing": { "es": ["Elementos de Máquinas", "Máquinas Hidráulicas", "Procesos de Mecanizado"], "en": ["Machine Elements", "Hydraulic Machines", "Machining Processes"] },
         "dev": { "es": [], "en": [] }
       }
     }

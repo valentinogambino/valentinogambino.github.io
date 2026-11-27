@@ -64,8 +64,8 @@ PDF.
 - Habilidades con sangría francesa por categoría. Idiomas cierran la sección de
   habilidades, con el nivel entre paréntesis.
 - Ingeniería sigue Perfil, Educación, Experiencia, Proyectos, Habilidades
-  técnicas, Actividades y Certificaciones. Desarrollo sigue Perfil, Habilidades
-  técnicas, Proyectos, Experiencia, Educación, Actividades y Certificaciones.
+  técnicas y Actividades. Desarrollo sigue Perfil, Habilidades
+  técnicas, Proyectos, Experiencia, Educación y Actividades. Ninguno lleva Certificaciones: el FCE figura en Idiomas; el CV académico sí la lleva.
   Se muestran las secciones con contenido.
 
 ### CV (Sample CVs del Career Handbook)

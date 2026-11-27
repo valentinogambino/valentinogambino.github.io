@@ -208,14 +208,13 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
   política de datos de `CLAUDE.md` tiene prioridad.
 - **Fechas:** en los estudios en curso va el egreso previsto ("Egreso
   previsto: 2029" / "Expected 2029"), por ahora sin mes.
-- **[P] Certificaciones.** El FCE va en una sección propia de una línea al final
-  de los resumes (PDF y Word), después de Actividades, y en Certificaciones del CV
-  académico.
+- **[P] Certificaciones.** Los resumes no llevan sección Certificaciones: el FCE
+  figura en Idiomas, dentro de Habilidades. El CV académico sí la lleva.
 - **Experiencia, proyectos y actividades.** Los resumes llevan la experiencia en
   la Rosario Football League, el proyecto solidedge-cli (título enlazado al repo
   público; en el PDF y el Word el enlace no cambia el aspecto) y una línea de
   Actividades sin fecha. Para entrar en una hoja se acortaron el perfil y las
-  materias relevantes (Ingeniería ya no lleva), y en Educación el lugar y el
+  materias relevantes (Ingeniería lleva las de la UCA y algunas del IPS), y en Educación el lugar y el
   promedio suben a la línea de la institución o del título cuando entran.
 - **Web.** La portada tiene diseño propio. Las páginas no llevan JavaScript. El
   documento imprimible (PDF y Word) sigue las reglas de MIT.
