@@ -16,10 +16,11 @@
       "publish": true,
       "index": true,
       "file": { "es": "cv-valentino-gambino", "en": "resume-valentino-gambino" },
-      "sections": ["profile", "education", "experience", "projects", "skills", "languages", "certifications"],
+      "sections": ["profile", "education", "experience", "projects", "skills", "activities", "certifications"],
+      "languagesInSkills": true,
       "profile": {
-        "es": "Técnico Mecánico y estudiante de Ingeniería Industrial (UCA) y de la Tecnicatura Universitaria en Programación (UTN). Formación práctica en diseño CAD/CAM, mecanizado CNC y circuitos neumáticos e hidráulicos, y en desarrollo de software con Python, JavaScript y SQL. Inglés nivel B2 (Cambridge FCE). Busca una pasantía en ingeniería o en desarrollo de software.",
-        "en": "Mechanical Technician studying Industrial Engineering (UCA) and a University Technical Degree in Programming (UTN). Hands-on training in CAD/CAM design, CNC machining, pneumatic and hydraulic circuits, and software development with Python, JavaScript, and SQL. English B2 (Cambridge FCE). Seeking an internship in engineering or software development."
+        "es": "Técnico Mecánico y estudiante de Ingeniería Industrial (UCA) y Programación (UTN), con formación en CAD/CAM, CNC y desarrollo de software. Inglés B2. Busca una pasantía en ingeniería o desarrollo de software.",
+        "en": "Mechanical Technician studying Industrial Engineering (UCA) and Programming (UTN), with training in CAD/CAM, CNC, and software development. English B2. Seeking an internship in engineering or software development."
       },
       "educationOrder": ["uca", "tup", "ips"],
       "educationMerge": { "utnMec": "uca" },
@@ -40,10 +41,11 @@
       "publish": true,
       "index": false,
       "file": { "es": "cv-valentino-gambino-dev", "en": "resume-valentino-gambino-dev" },
-      "sections": ["profile", "skills", "projects", "experience", "education", "languages", "certifications"],
+      "sections": ["profile", "skills", "projects", "experience", "education", "activities", "certifications"],
+      "languagesInSkills": true,
       "profile": {
-        "es": "Estudiante de la Tecnicatura Universitaria en Programación (UTN) y de Ingeniería Industrial (UCA), con formación previa de Técnico Mecánico. Programa en Python y JavaScript, trabaja con Node.js, Next.js y bases de datos SQL, y usa Git, Linux y Docker. Inglés nivel B2 (Cambridge FCE). Busca una pasantía en desarrollo de software.",
-        "en": "Student in a University Technical Degree in Programming (National Technological University) and in Industrial Engineering (Pontifical Catholic University of Argentina), with prior training as a Mechanical Technician. Programs in Python and JavaScript, works with Node.js, Next.js, and SQL databases, and uses Git, Linux, and Docker. English B2 (Cambridge FCE). Seeking an internship in software development."
+        "es": "Estudiante de Programación (UTN) e Ingeniería Industrial (UCA). Programa en Python y JavaScript, con Node.js, Next.js y SQL; usa Git, Linux y Docker. Inglés B2. Busca una pasantía en desarrollo de software.",
+        "en": "Student of Programming (UTN) and Industrial Engineering (UCA). Programs in Python and JavaScript, with Node.js, Next.js, and SQL; uses Git, Linux, and Docker. English B2. Seeking an internship in software development."
       },
       "educationOrder": ["tup", "uca", "ips"],
       "educationMerge": { "utnMec": "uca" },
@@ -72,8 +74,46 @@
     }
   },
 
-  "experience": [],
-  "projects": [],
+  "experience": [
+    {
+      "org": { "es": "Rosario Football League", "en": "Rosario Football League" },
+      "location": { "es": "Rosario, Argentina", "en": "Rosario, Argentina" },
+      "role": { "es": "Encargado de Sistemas", "en": "Systems Lead" },
+      "start": { "es": "septiembre de 2026", "en": "Sep 2026" },
+      "end": null,
+      "bullets": {
+        "es": [
+          "Desarrolla y mantiene rfl.com.ar, el sitio de estadísticas de la liga, con fichas de 324 jugadores y páginas de 5 equipos (TypeScript, Next.js, PostgreSQL, Supabase).",
+          "Automatizó la publicación de 16 calendarios iCalendar por club, categoría y torneo."
+        ],
+        "en": [
+          "Develop and maintain rfl.com.ar, the league's statistics site, with profiles for 324 players and pages for 5 teams (TypeScript, Next.js, PostgreSQL, Supabase).",
+          "Automated the publication of 16 iCalendar feeds by club, division, and tournament."
+        ]
+      }
+    }
+  ],
+  "projects": [
+    {
+      "title": { "es": "solidedge-cli", "en": "solidedge-cli" },
+      "url": "https://github.com/valentinogambino/solidedge-cli",
+      "tools": ["Python", "COM", "pywin32", "Typer", "MCP"],
+      "start": { "es": "noviembre de 2026", "en": "Nov 2026" },
+      "bullets": {
+        "es": [
+          "Desarrolló una CLI de 51 comandos para operar Solid Edge desde la terminal, del croquis al ensamblaje y la exportación.",
+          "Escribió más de 1.300 casos de prueba que corren en integración continua sin abrir Solid Edge, con un sustituto de COM."
+        ],
+        "en": [
+          "Built a 51-command CLI to operate Solid Edge from the terminal, from sketch to assembly and export.",
+          "Wrote more than 1,300 test cases that run in continuous integration without opening Solid Edge, using a COM stand-in."
+        ]
+      }
+    }
+  ],
+  "activities": [
+    { "es": "Jugador de Espartanos, equipo de la Rosario Football League.", "en": "Player for Espartanos, a Rosario Football League team." }
+  ],
 
   "education": {
     "uca": {
@@ -87,7 +127,7 @@
       "gpa": null,
       "detail": null,
       "coursework": {
-        "ing": { "es": ["Representación Gráfica", "Mecánica", "Probabilidad y Estadística"], "en": ["Engineering Graphics", "Mechanics", "Probability and Statistics"] },
+        "ing": { "es": [], "en": [] },
         "dev": { "es": [], "en": [] }
       }
     },
@@ -102,7 +142,7 @@
       "gpa": 7.13,
       "detail": null,
       "coursework": {
-        "ing": { "es": ["Programación I y II"], "en": ["Programming I and II"] },
+        "ing": { "es": [], "en": [] },
         "dev": { "es": ["Programación I y II", "Arquitectura y Sistemas Operativos", "Probabilidad y Estadística"], "en": ["Programming I and II", "Computer Architecture and Operating Systems", "Probability and Statistics"] }
       }
     },
@@ -116,8 +156,8 @@
       "gpa": 7.86,
       "detail": { "es": "7 materias aprobadas, acreditadas por equivalencia en Ingeniería Industrial.", "en": "7 courses passed, credited toward Industrial Engineering." },
       "mergedNote": {
-        "es": "Incluye estudios previos de Ingeniería Mecánica (Universidad Tecnológica Nacional, 2024–2025): 7 materias aprobadas, acreditadas por equivalencia, promedio 7,86/10.",
-        "en": "Includes previous Mechanical Engineering studies (National Technological University, 2024–2025): 7 courses passed and credited, GPA 7.86/10."
+        "es": "Incluye estudios previos de Ingeniería Mecánica (UTN, 2024–2025): 7 materias acreditadas, promedio 7,86/10.",
+        "en": "Includes previous Mechanical Engineering studies (UTN, 2024–2025): 7 courses credited, GPA 7.86/10."
       },
       "coursework": {
         "ing": { "es": ["Ingeniería Mecánica I", "Física I", "Análisis Matemático I"], "en": ["Mechanical Engineering I", "Physics I", "Calculus I"] },
@@ -134,7 +174,7 @@
       "gpa": 7.52,
       "detail": { "es": "Escuela técnica de la Universidad Nacional de Rosario.", "en": "Technical school of the National University of Rosario." },
       "coursework": {
-        "ing": { "es": ["Elementos de Máquinas", "Máquinas Hidráulicas", "Procesos de Mecanizado", "Sólidos Paramétricos"], "en": ["Machine Elements", "Hydraulic Machines", "Machining Processes", "Parametric Solid Modeling"] },
+        "ing": { "es": [], "en": [] },
         "dev": { "es": [], "en": [] }
       }
     }
@@ -151,7 +191,7 @@
     },
     "databasesDev": {
       "label": { "es": "Bases de datos", "en": "Databases" },
-      "items": ["MySQL", "PostgreSQL"]
+      "items": ["SQL", "MySQL", "PostgreSQL"]
     },
     "otherDev": {
       "label": { "es": "Otros", "en": "Other" },
@@ -189,7 +229,7 @@
     },
     "data": {
       "label": { "es": "Datos y cálculo", "en": "Data and Computing" },
-      "items": ["MySQL", "PostgreSQL", "MATLAB/Octave"]
+      "items": ["SQL", "MySQL", "PostgreSQL", "MATLAB/Octave"]
     },
     "office": {
       "label": { "es": "Ofimática y gestión", "en": "Office and Management" },
@@ -226,6 +266,7 @@
           "projects": "Proyectos",
           "skills": "Habilidades técnicas",
           "languages": "Idiomas",
+          "activities": "Actividades",
           "certifications": "Certificaciones"
         },
         "cv": {
@@ -234,6 +275,7 @@
           "projects": "Proyectos",
           "skills": "Habilidades técnicas",
           "languages": "Idiomas",
+          "activities": "Actividades",
           "certifications": "Certificaciones"
         }
       },
@@ -284,6 +326,7 @@
           "projects": "Projects",
           "skills": "Technical Skills",
           "languages": "Languages",
+          "activities": "Activities",
           "certifications": "Certifications"
         },
         "cv": {
@@ -292,6 +335,7 @@
           "projects": "Projects",
           "skills": "Technical Skills",
           "languages": "Languages",
+          "activities": "Activities",
           "certifications": "Certifications"
         }
       },

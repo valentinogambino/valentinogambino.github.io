@@ -54,12 +54,14 @@ function header(lang) {
 // Resume: la fecha acompaña a la institución. En educación, el lugar va aparte
 // para que la extracción del PDF lea la fecha antes de pasar a la línea siguiente.
 // CV (Sample CVs de MIT): institución y lugar en una línea, título y fecha en la siguiente.
-function entry(kind, { org, place, placeLine, title, when, lines = [], bullets = [] }) {
+function entry(kind, { org, url, place, placeLine, title, when, lines = [], bullets = [] }) {
+  // El enlace del título hereda color y no se subraya (print.css): el documento no cambia de aspecto.
+  const orgHtml = url ? `<a href="${esc(url)}">${esc(org)}</a>` : esc(org);
   const rows = kind === 'resume'
-    ? [`<p class="row"><span><b>${esc(org)}</b>${place ? ` | ${esc(place)}` : ''}</span><span class="when">${esc(when)}</span></p>`,
+    ? [`<p class="row"><span><b>${orgHtml}</b>${place ? ` | ${esc(place)}` : ''}</span><span class="when">${esc(when)}</span></p>`,
        placeLine && `<p>${esc(placeLine)}</p>`,
        title && `<p><i>${esc(title)}</i></p>`]
-    : [`<p class="row"><b>${esc(org)}</b><span class="when">${esc(place ?? '')}</span></p>`,
+    : [`<p class="row"><b>${orgHtml}</b><span class="when">${esc(place ?? '')}</span></p>`,
        `<p class="row"><i>${esc(title ?? '')}</i><span class="when">${esc(when)}</span></p>`];
   return `<article class="entry">
 ${[...rows, ...lines.map((l) => `<p>${l}</p>`)].filter(Boolean).join('\n')}${bullets.length
@@ -89,27 +91,35 @@ const sections = {
     const progress = doc.progress && e.progress && (doc.kind === 'cv' || !e.end)
       && L.progress.replace('{approved}', e.progress.approved).replace('{total}', e.progress.total);
     const inlineProgress = doc.kind === 'resume' && progress;
+    const gpa = e.gpa != null && L.gpa.replace('{gpa}', decimal(e.gpa, lang));
+    // Si el título no lleva más datos, el promedio sube a su línea y la entrada ahorra una.
+    const gpaInTitle = inlineProgress && gpa && !t(e.detail, lang) && !merged.length;
     const facts = [
       !inlineProgress && progress,
       t(e.detail, lang),
-      e.gpa != null && L.gpa.replace('{gpa}', decimal(e.gpa, lang)),
+      !gpaInTitle && gpa,
       ...merged,
     ].filter(Boolean).map(sentence).map(esc).join(' ');
     const courses = coursework(e, doc.coursework, lang);
     const label = doc.coursework === 'all' ? L.courseworkAll : L.coursework;
     const place = t(e.location, lang);
+    const org = t(e.institution, lang);
+    const when = studyDates(e, L);
+    // Resume: el lugar comparte la línea de la institución mientras entre sin que la
+    // fecha de la derecha se corte al extraer el PDF; si no, va en su propia línea.
+    const placeInRow = doc.kind === 'resume' && org.length + place.length + when.length <= 100;
     return entry(doc.kind, {
-      org: t(e.institution, lang),
-      place: doc.kind === 'cv' ? place : undefined,
+      org,
+      place: doc.kind === 'cv' || placeInRow ? place : undefined,
       title: inlineProgress
-        ? `${sentence(t(e.degree, lang))} ${sentence(progress)}`
+        ? [sentence(t(e.degree, lang)), sentence(progress), gpaInTitle && sentence(gpa)].filter(Boolean).join(' ')
         : t(e.degree, lang),
-      when: studyDates(e, L),
+      when,
       lines: [
         facts,
         courses.length && `<b>${esc(label)}:</b> ${courses.map(esc).join(', ')}`,
       ].filter(Boolean),
-      placeLine: doc.kind === 'resume' ? place : undefined,
+      placeLine: doc.kind === 'resume' && !placeInRow ? place : undefined,
     });
   }).join('\n'),
 
@@ -118,30 +128,36 @@ const sections = {
     org: t(x.org, lang),
     place: t(x.location, lang),
     title: t(x.role, lang),
-    when: period(x.start, x.end, L),
+    when: period(t(x.start, lang), t(x.end, lang), L),
     bullets: t(x.bullets, lang) ?? [],
   })).join('\n'),
 
   // Sample MIT 2025: "Título | tecnologías" con la fecha a la derecha.
   projects: (doc, lang, L) => cv.projects.filter((p) => inDoc(p, doc)).map((p) => entry(doc.kind, {
     org: t(p.title, lang),
+    url: p.url,
     place: (p.tools ?? []).map((x) => t(x, lang)).join(', '),
-    when: p.end ? period(p.start, p.end, L) : p.start,
+    when: p.end ? period(t(p.start, lang), t(p.end, lang), L) : t(p.start, lang),
     bullets: t(p.bullets, lang) ?? [],
   })).join('\n'),
 
   // Una línea por categoría, sin niveles.
   // Un ítem con "only" sale solo en esos documentos.
-  skills: (doc, lang) => {
+  skills: (doc, lang, L) => {
     const lines = doc.skillOrder.map((key) => {
       const g = cv.skills[key];
       const items = g.items.filter((i) => inDoc(i, doc));
       return `<b>${esc(t(g.label, lang))}:</b> ${items.map((i) => esc(t(i, lang))).join(', ')}`;
     });
+    // Con languagesInSkills, los idiomas cierran esta sección (GUIA.md §3: son una
+    // categoría de habilidades) y el resume se ahorra un título de sección.
+    if (doc.languagesInSkills) lines.push(`<b>${esc(L.languages)}:</b> ${esc(languagesLine(lang))}`);
     return lines.map((l) => `<p class="hang">${l}</p>`).join('\n');
   },
 
   languages: (doc, lang) => `<p>${esc(languagesLine(lang))}</p>`,
+
+  activities: (doc, lang) => (cv.activities ?? []).map((a) => `<p>${esc(t(a, lang))}</p>`).join('\n'),
 
   certifications: (doc, lang) => cv.certifications
     .map((c) => {
@@ -153,6 +169,12 @@ const sections = {
 };
 
 // ---------- Portada web (resumes publicados) ----------
+
+// Flechas como SVG con currentColor: los glifos ↓ → los dibuja el sistema con una
+// fuente de símbolos o emoji (Archivo no los trae) y salen con color propio.
+const arrow = (d) => `<svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>`;
+const ARROW_DOWN = arrow('M8 2v11M3 8.5l5 5 5-5');
+const ARROW_RIGHT = arrow('M2 8h11M8.5 3l5 5-5 5');
 
 const WEB_ROOT = '/'; // las rutas de la web se resuelven contra la raíz del sitio
 
@@ -195,10 +217,11 @@ function webStats(doc, lang, W) {
   }).filter(Boolean);
 }
 
-function webEntry({ title, meta, when, courses, bullets = [] }, L) {
+function webEntry({ title, url, meta, when, courses, bullets = [] }, L) {
+  const heading = url ? `<a href="${esc(url)}" rel="noopener">${esc(title)}</a>` : esc(title);
   return `<article class="entry">
 <div class="entry-main">
-<h3>${esc(title)}</h3>${meta.filter(Boolean).map((m) => `\n<p>${esc(m)}</p>`).join('')}${courses?.length
+<h3>${heading}</h3>${meta.filter(Boolean).map((m) => `\n<p>${esc(m)}</p>`).join('')}${courses?.length
     ? `\n<p class="courses"><b>${esc(L.coursework)}:</b> ${courses.map(esc).join(', ')}</p>` : ''}${bullets.length
     ? `\n<ul>\n${bullets.map((b) => `<li>${esc(b)}</li>`).join('\n')}\n</ul>` : ''}
 </div>
@@ -224,14 +247,15 @@ const webSections = {
   experience: (doc, lang, L) => cv.experience.filter((x) => inDoc(x, doc)).map((x) => webEntry({
     title: t(x.role, lang),
     meta: [[t(x.org, lang), t(x.location, lang)].filter(Boolean).join(' · ')],
-    when: period(x.start, x.end, L),
+    when: period(t(x.start, lang), t(x.end, lang), L),
     bullets: t(x.bullets, lang) ?? [],
   }, L)).join('\n'),
 
   projects: (doc, lang, L) => cv.projects.filter((p) => inDoc(p, doc)).map((p) => webEntry({
     title: t(p.title, lang),
+    url: p.url,
     meta: [(p.tools ?? []).map((x) => t(x, lang)).join(', ')],
-    when: p.end ? period(p.start, p.end, L) : p.start,
+    when: p.end ? period(t(p.start, lang), t(p.end, lang), L) : t(p.start, lang),
     bullets: t(p.bullets, lang) ?? [],
   }, L)).join('\n'),
 
@@ -296,9 +320,9 @@ ${html}
   const links = [
     [L.pdfA4, file('a4', 'pdf')], [L.pdfLetter, file('letter', 'pdf')],
     [L.docxA4, file('a4', 'docx')], [L.docxLetter, file('letter', 'docx')],
-  ].map(([label, href]) => `<a href="${esc(href)}" download>${esc(label)} <span aria-hidden="true">↓</span></a>`);
+  ].map(([label, href]) => `<a href="${esc(href)}" download>${esc(label)} ${ARROW_DOWN}</a>`);
   if (doc.counterpart) {
-    links.push(`<a class="wide" href="${esc(relHref(here, dir(doc.counterpart, lang)))}">${esc(W.versionLink[doc.counterpart])} <span aria-hidden="true">→</span></a>`);
+    links.push(`<a class="wide" href="${esc(relHref(here, dir(doc.counterpart, lang)))}">${esc(W.versionLink[doc.counterpart])} ${ARROW_RIGHT}</a>`);
   }
   rendered.push(section('downloads', `<div class="downloads">\n${links.join('\n')}\n</div>`, 'plain'));
   const present = rendered.filter(Boolean);
@@ -314,8 +338,8 @@ ${html}
 
   const c = cv.contact;
   const actions = [
-    `<a class="btn btn-solid" href="${esc(file(W.heroPaper, 'pdf'))}" download><span>${esc(W.downloadCv)}</span> <span aria-hidden="true">↓</span></a>`,
-    `<a class="btn btn-line" href="mailto:${esc(c.email)}"><span>${esc(c.email)}</span> <span aria-hidden="true">→</span></a>`,
+    `<a class="btn btn-solid" href="${esc(file(W.heroPaper, 'pdf'))}" download><span>${esc(W.downloadCv)}</span> ${ARROW_DOWN}</a>`,
+    `<a class="btn btn-line" href="mailto:${esc(c.email)}"><span>${esc(c.email)}</span> ${ARROW_RIGHT}</a>`,
     (c.linkedin || c.github) && `<div class="social-links">${['linkedin', 'github'].filter((id) => c[id])
       .map((id) => `<a class="text-link" href="${esc(c[id])}" rel="me noopener">${esc(W[id])}</a>`).join(' ')}</div>`,
   ].filter(Boolean).join('\n');
