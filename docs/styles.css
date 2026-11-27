@@ -13,7 +13,18 @@
   --gutter: 20px;
   --max: 1180px;
   --touch: 44px;
-  color-scheme: light;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171715;
+    --ink: #FAFAF7;
+    --soft: #B8B8B0;
+    --body: #D8D8D2;
+    --accent: #FF8069;
+    --rule-soft: #454541;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -138,6 +149,7 @@ h1 span { display: block; }
 .btn:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
 
 .text-link { display: inline-flex; align-items: center; min-height: var(--touch); font-size: 0.9375rem; }
+.social-links { display: flex; flex-wrap: wrap; column-gap: 1rem; }
 
 /* ---------- Cifras ---------- */
 
@@ -226,7 +238,7 @@ h1 span { display: block; }
   .bar nav { column-gap: 1.75rem; }
   .actions { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 0.75rem; }
   .btn { min-width: 15rem; }
-  .text-link { margin-left: 0.75rem; }
+  .social-links { margin-left: 0.75rem; }
   .downloads { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
 }
 
@@ -257,7 +269,7 @@ h1 span { display: block; }
     margin-top: 2.5rem;
   }
   .btn { min-width: 0; }
-  .text-link { margin-left: 0; }
+  .social-links { margin-left: 0; }
 
   .stats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .stat { padding: 2rem 1.5rem; }
@@ -277,11 +289,16 @@ h1 span { display: block; }
 /* ---------- Impresión de la web (los PDF oficiales salen de print.css) ---------- */
 
 @media print {
-  body { background: #fff; color: #000; font-size: 11pt; }
+  :root {
+    --bg: #fff;
+    --ink: #000;
+    --soft: #000;
+    --body: #000;
+    --accent: #000;
+    --rule-soft: #d8d8d2;
+    color-scheme: light;
+  }
+  body { font-size: 11pt; }
   .skip, .bar nav, .actions { display: none; }
-  a, .eyebrow, .stat-l, .stat-n span, .entry p, .entry ul, .skills dd, .site-foot p { color: #000; }
-  .btn { border-color: #000; }
-  .hero, .stats, .sec, .site-head .bar, .site-foot { border-color: #000; }
   .sec, .entry { break-inside: avoid; }
-  .downloads a { color: #000; }
 }
