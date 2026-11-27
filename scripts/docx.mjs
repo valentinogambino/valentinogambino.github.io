@@ -6,6 +6,7 @@ import { deflateRawSync, crc32 } from 'node:zlib';
 
 const PAGE = { a4: { w: 11906, h: 16838 }, letter: { w: 12240, h: 15840 } }; // twips
 const MARGIN = 1080; // 0,75", igual que @page en print.css
+const A4_SIDE_MARGIN = 900; // 0,625", igual que el resume A4 en build.mjs
 
 const decode = (s) => s
   .replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&amp;', '&');
@@ -42,7 +43,8 @@ function run({ text, tab, bold, italic }, extra = '') {
 const paragraph = (pPr, body) => `<w:p><w:pPr>${pPr}</w:pPr>${body}</w:p>`;
 
 function documentXml(html, paper) {
-  const width = PAGE[paper].w - 2 * MARGIN;
+  const sideMargin = paper === 'a4' ? A4_SIDE_MARGIN : MARGIN;
+  const width = PAGE[paper].w - 2 * sideMargin;
   const blocks = [];
   let newEntry = false;
   let first = true;
@@ -77,7 +79,7 @@ function documentXml(html, paper) {
   }
   const { w, h } = PAGE[paper];
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${blocks.join('')}<w:sectPr><w:pgSz w:w="${w}" w:h="${h}"/><w:pgMar w:top="${MARGIN}" w:right="${MARGIN}" w:bottom="${MARGIN}" w:left="${MARGIN}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${blocks.join('')}<w:sectPr><w:pgSz w:w="${w}" w:h="${h}"/><w:pgMar w:top="${MARGIN}" w:right="${sideMargin}" w:bottom="${MARGIN}" w:left="${sideMargin}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 
 const styles = (lang) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

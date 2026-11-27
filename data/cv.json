@@ -5,6 +5,7 @@
   "contact": {
     "email": "gambinovt@gmail.com",
     "linkedin": "https://www.linkedin.com/in/valentino-gambino-2224561ab/",
+    "github": "https://github.com/valentinogambino",
     "location": { "es": "Rosario, Santa Fe, Argentina", "en": "Rosario, Santa Fe, Argentina" }
   },
 
@@ -15,10 +16,14 @@
       "publish": true,
       "index": true,
       "file": { "es": "cv-valentino-gambino", "en": "resume-valentino-gambino" },
-      "sections": ["education", "experience", "projects", "skills"],
+      "sections": ["profile", "education", "experience", "projects", "skills", "languages", "certifications"],
+      "profile": {
+        "es": "Técnico Mecánico y estudiante de Ingeniería Industrial (UCA) y de la Tecnicatura Universitaria en Programación (UTN). Formación práctica en diseño CAD/CAM, mecanizado CNC y circuitos neumáticos e hidráulicos, y en desarrollo de software con Python, JavaScript y SQL. Inglés nivel B2 (Cambridge FCE). Busca una pasantía en ingeniería o en desarrollo de software.",
+        "en": "Mechanical Technician studying Industrial Engineering (UCA) and a University Technical Degree in Programming (UTN). Hands-on training in CAD/CAM design, CNC machining, pneumatic and hydraulic circuits, and software development with Python, JavaScript, and SQL. English B2 (Cambridge FCE). Seeking an internship in engineering or software development."
+      },
       "educationOrder": ["uca", "tup", "ips"],
       "educationMerge": { "utnMec": "uca" },
-      "progress": false,
+      "progress": true,
       "coursework": "ing",
       "skillOrder": ["cad", "manufacturing", "programming", "data", "office"],
       "counterpart": "dev",
@@ -35,12 +40,16 @@
       "publish": true,
       "index": false,
       "file": { "es": "cv-valentino-gambino-dev", "en": "resume-valentino-gambino-dev" },
-      "sections": ["education", "experience", "projects", "skills"],
+      "sections": ["profile", "skills", "projects", "experience", "education", "languages", "certifications"],
+      "profile": {
+        "es": "Estudiante de la Tecnicatura Universitaria en Programación (UTN) y de Ingeniería Industrial (UCA), con formación previa de Técnico Mecánico. Programa en Python y JavaScript, trabaja con Node.js, Next.js y bases de datos SQL, y usa Git, Linux y Docker. Inglés nivel B2 (Cambridge FCE). Busca una pasantía en desarrollo de software.",
+        "en": "Student in a University Technical Degree in Programming (National Technological University) and in Industrial Engineering (Pontifical Catholic University of Argentina), with prior training as a Mechanical Technician. Programs in Python and JavaScript, works with Node.js, Next.js, and SQL databases, and uses Git, Linux, and Docker. English B2 (Cambridge FCE). Seeking an internship in software development."
+      },
       "educationOrder": ["tup", "uca", "ips"],
       "educationMerge": { "utnMec": "uca" },
-      "progress": false,
+      "progress": true,
       "coursework": "dev",
-      "skillOrder": ["programming", "data", "office", "designDev"],
+      "skillOrder": ["languagesDev", "toolsDev", "databasesDev", "otherDev", "designDev"],
       "counterpart": "ing",
       "stats": [
         { "kind": "progress", "education": "tup" },
@@ -73,7 +82,7 @@
       "degree": { "es": "Ingeniería Industrial", "en": "Industrial Engineering" },
       "start": "2026",
       "end": null,
-      "expected": "2030",
+      "expected": "2029",
       "progress": { "approved": 12, "total": 62 },
       "gpa": null,
       "detail": null,
@@ -89,7 +98,7 @@
       "start": "2024",
       "end": null,
       "expected": "2027",
-      "progress": { "approved": 8, "total": 18 },
+      "progress": { "approved": 9, "total": 18 },
       "gpa": 7.13,
       "detail": null,
       "coursework": {
@@ -132,6 +141,26 @@
   },
 
   "skills": {
+    "languagesDev": {
+      "label": { "es": "Lenguajes", "en": "Programming Languages" },
+      "items": ["Python", "JavaScript", "C/C++", "HTML/CSS", "Bash"]
+    },
+    "toolsDev": {
+      "label": { "es": "Frameworks y herramientas", "en": "Frameworks and Tools" },
+      "items": ["Node.js", "Next.js", "Tailwind CSS", "Git/GitHub", "Docker", "Linux"]
+    },
+    "databasesDev": {
+      "label": { "es": "Bases de datos", "en": "Databases" },
+      "items": ["MySQL", "PostgreSQL"]
+    },
+    "otherDev": {
+      "label": { "es": "Otros", "en": "Other" },
+      "items": [
+        { "es": "desarrollo asistido por IA (Claude Code)", "en": "AI-assisted development (Claude Code)" },
+        "MATLAB/Octave",
+        { "es": "modelado de procesos BPM (draw.io)", "en": "BPM process modeling (draw.io)" }
+      ]
+    },
     "designDev": {
       "label": { "es": "Diseño y fabricación", "en": "Design and Manufacturing" },
       "items": ["SolidWorks", "AutoCAD", { "es": "CNC / código G", "en": "CNC / G-code" }]
@@ -143,6 +172,7 @@
     "manufacturing": {
       "label": { "es": "Fabricación", "en": "Manufacturing" },
       "items": [
+        { "es": "lectura e interpretación de planos", "en": "technical drawing reading and interpretation" },
         { "es": "CNC / código G", "en": "CNC / G-code" },
         { "es": "mecanizado manual (torno, fresadora, soldadura)", "en": "manual machining (lathe, milling, welding)" },
         { "es": "circuitos neumáticos e hidráulicos (FluidSIM)", "en": "pneumatic and hydraulic circuits (FluidSIM)" },
@@ -190,10 +220,13 @@
       "kind": { "resume": "CV", "cv": "CV académico" },
       "headings": {
         "resume": {
+          "profile": "Perfil",
           "education": "Educación",
           "experience": "Experiencia",
           "projects": "Proyectos",
-          "skills": "Habilidades técnicas e idiomas"
+          "skills": "Habilidades técnicas",
+          "languages": "Idiomas",
+          "certifications": "Certificaciones"
         },
         "cv": {
           "education": "Formación",
@@ -230,10 +263,11 @@
         },
         "statsLabel": "En números",
         "statCourses": "materias de {degree}",
-        "statYears": "años de estudio: {degree}",
+        "statYears": "años de escuela técnica",
         "heroPaper": "a4",
         "downloadCv": "Descargar CV (PDF)",
         "linkedin": "LinkedIn",
+        "github": "GitHub",
         "versionLink": { "ing": "Versión Ingeniería", "dev": "Versión Desarrollo" },
         "updatedIn": "Actualizado en {date}",
         "locale": "es_AR"
@@ -244,10 +278,13 @@
       "kind": { "resume": "Resume", "cv": "Curriculum Vitae" },
       "headings": {
         "resume": {
+          "profile": "Summary",
           "education": "Education",
           "experience": "Experience",
           "projects": "Projects",
-          "skills": "Technical Skills & Languages"
+          "skills": "Technical Skills",
+          "languages": "Languages",
+          "certifications": "Certifications"
         },
         "cv": {
           "education": "Education",
@@ -284,10 +321,11 @@
         },
         "statsLabel": "By the numbers",
         "statCourses": "courses in {degree}",
-        "statYears": "years of study: {degree}",
+        "statYears": "years of technical school",
         "heroPaper": "letter",
         "downloadCv": "Download resume (PDF)",
         "linkedin": "LinkedIn",
+        "github": "GitHub",
         "versionLink": { "ing": "Engineering version", "dev": "Software version" },
         "updatedIn": "Updated {date}",
         "locale": "en_US"

@@ -6,7 +6,6 @@
 //   node build.mjs --no-pdf  solo HTML (más rápido mientras se edita)
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, mkdtempSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
-import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkSensible } from './scripts/check-sensible.mjs';
@@ -42,9 +41,9 @@ const sentence = (s) => (/[.!?]$/.test(s) ? s : `${s}.`);
 function header(lang) {
   const c = cv.contact;
   const parts = [esc(t(c.location, lang)), `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`];
-  if (c.linkedin) {
-    const shown = c.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
-    parts.push(`<a href="${esc(c.linkedin)}">${esc(shown)}</a>`);
+  for (const url of [c.linkedin, c.github].filter(Boolean)) {
+    const shown = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+    parts.push(`<a href="${esc(url)}">${esc(shown)}</a>`);
   }
   return `<header class="doc-head">
   <h1>${esc(cv.name)}</h1>
@@ -52,11 +51,13 @@ function header(lang) {
 </header>`;
 }
 
-// Resume (sample MIT 2025): "Institución | Lugar" con la fecha a la derecha, título debajo.
+// Resume: la fecha acompaña a la institución. En educación, el lugar va aparte
+// para que la extracción del PDF lea la fecha antes de pasar a la línea siguiente.
 // CV (Sample CVs de MIT): institución y lugar en una línea, título y fecha en la siguiente.
-function entry(kind, { org, place, title, when, lines = [], bullets = [] }) {
+function entry(kind, { org, place, placeLine, title, when, lines = [], bullets = [] }) {
   const rows = kind === 'resume'
     ? [`<p class="row"><span><b>${esc(org)}</b>${place ? ` | ${esc(place)}` : ''}</span><span class="when">${esc(when)}</span></p>`,
+       placeLine && `<p>${esc(placeLine)}</p>`,
        title && `<p><i>${esc(title)}</i></p>`]
     : [`<p class="row"><b>${esc(org)}</b><span class="when">${esc(place ?? '')}</span></p>`,
        `<p class="row"><i>${esc(title ?? '')}</i><span class="when">${esc(when)}</span></p>`];
@@ -77,29 +78,38 @@ const languagesLine = (lang) =>
   cv.languages.map((l) => `${t(l.name, lang)} (${t(l.level, lang)})`).join(', ');
 
 const sections = {
+  profile: (doc, lang) => doc.profile ? `<p>${esc(t(doc.profile, lang))}</p>` : '',
+
   // educationMerge { origen: destino }: el origen no lleva entrada propia y su
   // mergedNote cierra la entrada de destino (ej. Mecánica UTN dentro de la UCA).
   education: (doc, lang, L) => doc.educationOrder.map((key) => {
     const e = cv.education[key];
     const merged = Object.entries(doc.educationMerge ?? {})
       .filter(([, into]) => into === key).map(([from]) => t(cv.education[from].mergedNote, lang));
+    const progress = doc.progress && e.progress && (doc.kind === 'cv' || !e.end)
+      && L.progress.replace('{approved}', e.progress.approved).replace('{total}', e.progress.total);
+    const inlineProgress = doc.kind === 'resume' && progress;
     const facts = [
-      doc.progress && e.progress && L.progress.replace('{approved}', e.progress.approved).replace('{total}', e.progress.total),
+      !inlineProgress && progress,
       t(e.detail, lang),
       e.gpa != null && L.gpa.replace('{gpa}', decimal(e.gpa, lang)),
       ...merged,
     ].filter(Boolean).map(sentence).map(esc).join(' ');
     const courses = coursework(e, doc.coursework, lang);
     const label = doc.coursework === 'all' ? L.courseworkAll : L.coursework;
+    const place = t(e.location, lang);
     return entry(doc.kind, {
       org: t(e.institution, lang),
-      place: t(e.location, lang),
-      title: t(e.degree, lang),
+      place: doc.kind === 'cv' ? place : undefined,
+      title: inlineProgress
+        ? `${sentence(t(e.degree, lang))} ${sentence(progress)}`
+        : t(e.degree, lang),
       when: studyDates(e, L),
       lines: [
         facts,
         courses.length && `<b>${esc(label)}:</b> ${courses.map(esc).join(', ')}`,
       ].filter(Boolean),
+      placeLine: doc.kind === 'resume' ? place : undefined,
     });
   }).join('\n'),
 
@@ -120,22 +130,26 @@ const sections = {
     bullets: t(p.bullets, lang) ?? [],
   })).join('\n'),
 
-  // Una línea por categoría, sin niveles; en el resume los idiomas cierran la sección.
+  // Una línea por categoría, sin niveles.
   // Un ítem con "only" sale solo en esos documentos.
-  skills: (doc, lang, L) => {
+  skills: (doc, lang) => {
     const lines = doc.skillOrder.map((key) => {
       const g = cv.skills[key];
       const items = g.items.filter((i) => inDoc(i, doc));
       return `<b>${esc(t(g.label, lang))}:</b> ${items.map((i) => esc(t(i, lang))).join(', ')}`;
     });
-    if (doc.kind === 'resume') lines.push(`<b>${esc(L.languages)}:</b> ${esc(languagesLine(lang))}`);
     return lines.map((l) => `<p class="hang">${l}</p>`).join('\n');
   },
 
   languages: (doc, lang) => `<p>${esc(languagesLine(lang))}</p>`,
 
   certifications: (doc, lang) => cv.certifications
-    .map((c) => `<p>${esc(`${t(c.name, lang)}. ${c.issuer}, ${t(c.date, lang)}.`)}</p>`).join('\n'),
+    .map((c) => {
+      const name = t(c.name, lang);
+      const issuerAndDate = `${c.issuer}, ${t(c.date, lang)}`;
+      const line = doc.kind === 'resume' ? `${name}, ${issuerAndDate}` : `${name}. ${issuerAndDate}.`;
+      return `<p>${esc(line)}</p>`;
+    }).join('\n'),
 };
 
 // ---------- Portada web (resumes publicados) ----------
@@ -175,7 +189,7 @@ function webStats(doc, lang, W) {
       const e = cv.education[s.education];
       const years = Number(e?.end) - Number(e?.start);
       if (!(years > 0)) return null;
-      return { value: String(years), unit: '', label: W.statYears.replace('{degree}', t(e.degree, lang)) };
+      return { value: String(years), unit: '', label: W.statYears };
     }
     return null;
   }).filter(Boolean);
@@ -244,9 +258,10 @@ function webSeo(doc, lang, L, { title, description }) {
     `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(description)}">`,
   ];
   const schools = [...new Set(Object.values(cv.education).map((e) => t(e.institution, lang)))];
+  const sameAs = [cv.contact.linkedin, cv.contact.github].filter(Boolean);
   const person = {
     '@context': 'https://schema.org', '@type': 'Person', name: cv.name, url: url(lang),
-    ...(cv.contact.linkedin ? { sameAs: [cv.contact.linkedin] } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
     alumniOf: schools.map((name) => ({ '@type': 'EducationalOrganization', name })),
     knowsLanguage: cv.languages.map((l) => t(l.name, lang)),
   };
@@ -276,9 +291,8 @@ ${html}
 </div>
 </div>
 </section>`];
-  const rendered = [
-    ...doc.sections.map((id) => section(id, webSections[id](doc, lang, L), id === 'skills' ? 'plain' : 'entries')),
-  ];
+  const rendered = Object.keys(webSections).filter((id) => doc.sections.includes(id))
+    .map((id) => section(id, webSections[id](doc, lang, L), id === 'skills' ? 'plain' : 'entries'));
   const links = [
     [L.pdfA4, file('a4', 'pdf')], [L.pdfLetter, file('letter', 'pdf')],
     [L.docxA4, file('a4', 'docx')], [L.docxLetter, file('letter', 'docx')],
@@ -302,7 +316,8 @@ ${html}
   const actions = [
     `<a class="btn btn-solid" href="${esc(file(W.heroPaper, 'pdf'))}" download><span>${esc(W.downloadCv)}</span> <span aria-hidden="true">↓</span></a>`,
     `<a class="btn btn-line" href="mailto:${esc(c.email)}"><span>${esc(c.email)}</span> <span aria-hidden="true">→</span></a>`,
-    c.linkedin && `<a class="text-link" href="${esc(c.linkedin)}" rel="me noopener">${esc(W.linkedin)}</a>`,
+    (c.linkedin || c.github) && `<div class="social-links">${['linkedin', 'github'].filter((id) => c[id])
+      .map((id) => `<a class="text-link" href="${esc(c[id])}" rel="me noopener">${esc(W[id])}</a>`).join(' ')}</div>`,
   ].filter(Boolean).join('\n');
 
   const date = `${L.months[now.getMonth()]}${lang === 'es' ? ' de ' : ' '}${now.getFullYear()}`;
@@ -415,23 +430,25 @@ ${html}
 
 // Edge imprime una copia temporal de la página con el tamaño de hoja fijado;
 // <base> hace que la hoja de estilos se resuelva igual que en la página real.
-function printPdf(htmlFile, paper, pdfFile, tmp) {
+function printPdf(htmlFile, paper, pdfFile, tmp, kind) {
   const edge = EDGE_PATHS.find(existsSync);
   if (!edge) throw new Error('No encontré Microsoft Edge para generar los PDF.');
+  const margins = kind === 'resume' && paper === 'a4' ? ' margin-left: 0.625in; margin-right: 0.625in;' : '';
   const page = readFileSync(htmlFile, 'utf8').replace('<head>',
     `<head>\n<base href="${pathToFileURL(dirname(htmlFile)).href}/">`)
-    .replace('</head>', `<style>@page { size: ${PAPERS[paper]}; }</style>\n</head>`);
+    .replace('</head>', `<style>@page { size: ${PAPERS[paper]};${margins} }</style>\n</head>`);
   const tmpHtml = join(tmp, `${Math.random().toString(36).slice(2)}.html`);
   writeFileSync(tmpHtml, page);
   rmSync(pdfFile, { force: true });
   execFileSync(edge, [
     '--headless=new',
     '--disable-gpu',
+    `--user-data-dir=${join(tmp, 'edge')}`,
     '--no-pdf-header-footer',
     '--virtual-time-budget=8000',
     `--print-to-pdf=${pdfFile}`,
     pathToFileURL(tmpHtml).href,
-  ], { stdio: 'ignore' });
+  ], { stdio: 'ignore', env: { ...process.env, TEMP: tmp, TMP: tmp } });
   if (!existsSync(pdfFile)) throw new Error(`Edge no generó ${pdfFile}`);
   scrubPdfInfo(pdfFile);
 }
@@ -495,7 +512,7 @@ if (problems.length) {
 console.log('check-sensible: ok');
 
 if (!process.argv.includes('--no-pdf')) {
-  const tmp = mkdtempSync(join(tmpdir(), 'cv-build-'));
+  const tmp = mkdtempSync(join(ROOT, '.cv-build-'));
   const failures = [];
   try {
     copyFileSync(join(ROOT, 'src/print.css'), join(tmp, 'styles.css'));
@@ -506,12 +523,12 @@ if (!process.argv.includes('--no-pdf')) {
         writeFileSync(source, p.printHtml);
       }
       for (const { paper, file } of p.pdfs) {
-        printPdf(source, paper, file, tmp);
+        printPdf(source, paper, file, tmp, p.kind);
         failures.push(...checkAts(file, p.text, MAX_PAGES[p.kind], { order: p.kind === 'resume' }).map((f) => `${relative(ROOT, file)}: ${f}`));
       }
     }
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
   }
   console.log(`PDF: ${pages.length * Object.keys(PAPERS).length} archivos`);
   if (failures.length) {

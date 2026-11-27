@@ -2,3 +2,4 @@ fuentes/
 .impeccable/review/
 *.bak
 local/
+.cv-build-*/
