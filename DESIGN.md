@@ -61,11 +61,11 @@ PDF.
 - En Educación, la institución comparte línea con la fecha. Siguen la
   ubicación y el título con el avance si la carrera está en curso. El detalle,
   el promedio, la nota de estudios previos y las materias van debajo.
-- Habilidades con sangría francesa por categoría. Idiomas en su propia
-  sección, con el nivel entre paréntesis.
+- Habilidades con sangría francesa por categoría. Idiomas cierran la sección de
+  habilidades, con el nivel entre paréntesis.
 - Ingeniería sigue Perfil, Educación, Experiencia, Proyectos, Habilidades
-  técnicas, Idiomas y Certificaciones. Desarrollo sigue Perfil, Habilidades
-  técnicas, Proyectos, Experiencia, Educación, Idiomas y Certificaciones.
+  técnicas, Actividades y Certificaciones. Desarrollo sigue Perfil, Habilidades
+  técnicas, Proyectos, Experiencia, Educación, Actividades y Certificaciones.
   Se muestran las secciones con contenido.
 
 ### CV (Sample CVs del Career Handbook)
@@ -149,6 +149,9 @@ Estilo "Editorial suizo", mobile-first: la base es para 402px y crece con
 - Habilidades: `dl` en grilla `auto-fit` (1, 2 o 3 columnas según el ancho).
 - Descargas: filas con regla negra, de 60px; 1 columna en celular, 2 desde 600px.
   Incluye el link a la otra versión (Ingeniería/Desarrollo).
+- Flechas y enlaces de descarga: SVG inline con `currentColor` (los glifos ↓ → los
+  dibuja el sistema con fuente de símbolos o emoji y salen con color propio). El
+  título de un proyecto con `url` es un enlace.
 - Pie: "Actualizado en <mes año>" con `env(safe-area-inset-bottom)`.
 
 ### Accesibilidad y metadatos

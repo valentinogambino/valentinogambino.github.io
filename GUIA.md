@@ -197,7 +197,8 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
 - **Títulos de sección:** resume a todo el ancho (regla de ATS + sample 2025);
   CV con columna izquierda (Sample CVs).
 - **Habilidades e idiomas.** Las habilidades se listan por categoría, sin
-  niveles. Los idiomas tienen nivel entre paréntesis y van en una sección propia.
+  niveles. Los idiomas tienen nivel entre paréntesis y, en los resumes, cierran la sección de
+  habilidades (en el CV tienen sección propia); así el resume entra en una hoja.
   Desarrollo agrupa habilidades en Lenguajes, Frameworks y herramientas, Bases
   de datos, Otros y Diseño y fabricación, y pone Habilidades antes que Educación.
   Cada versión en inglés conserva su orden y traduce los encabezados, incluido
@@ -208,8 +209,14 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
 - **Fechas:** en los estudios en curso va el egreso previsto ("Egreso
   previsto: 2029" / "Expected 2029"), por ahora sin mes.
 - **[P] Certificaciones.** El FCE va en una sección propia de una línea al final
-  de los resumes (PDF y Word), después de Idiomas, y en Certificaciones del CV
+  de los resumes (PDF y Word), después de Actividades, y en Certificaciones del CV
   académico.
+- **Experiencia, proyectos y actividades.** Los resumes llevan la experiencia en
+  la Rosario Football League, el proyecto solidedge-cli (título enlazado al repo
+  público; en el PDF y el Word el enlace no cambia el aspecto) y una línea de
+  Actividades sin fecha. Para entrar en una hoja se acortaron el perfil y las
+  materias relevantes (Ingeniería ya no lleva), y en Educación el lugar y el
+  promedio suben a la línea de la institución o del título cuando entran.
 - **Web.** La portada tiene diseño propio. Las páginas no llevan JavaScript. El
   documento imprimible (PDF y Word) sigue las reglas de MIT.
 - **Avance de carrera.** «N de M materias aprobadas» figura en la línea de
