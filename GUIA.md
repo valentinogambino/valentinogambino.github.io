@@ -89,7 +89,7 @@ Resume Guide
   Orden del sample 2025: Education → Skills & Technical Tools → Experience →
   Projects.
 - [E] Sin Summary en resumes de grado (solo los samples de PhD y egresados lo
-  tienen).
+  tienen). Ver la decisión [P] de §8.
 
 ## 4. Resume: redacción
 
@@ -186,23 +186,36 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
 
 ## 8. Decisiones del proyecto [P]
 
-- **Papel:** cada documento sale en A4 y en Carta, y los dos tienen que entrar
-  en el largo máximo. *(A revisar.)*
-- **Tipografía:** Calibri en los dos documentos (en la web, Carlito como
-  respaldo métrico). En resume y CV, cuerpo de 11 pt.
+- **Papel.** Cada documento sale en A4 y en Carta y respeta el máximo de
+  páginas de su formato. *(A revisar.)*
+- **Tipografía.** El documento imprimible usa Calibri de 11 pt en PDF y Word.
+  Carlito es el respaldo métrico en el HTML imprimible. La portada usa Archivo
+  (400, 500, 600 y 800), con Arial y sans-serif de respaldo.
+- **Perfil.** Perfil factual de hasta 4 líneas al principio de los resumes, para
+  lectura por ATS e IA (se aparta de los samples de grado de MIT, que no llevan
+  Summary).
 - **Títulos de sección:** resume a todo el ancho (regla de ATS + sample 2025);
   CV con columna izquierda (Sample CVs).
-- **Habilidades:** lista por categoría sin niveles; idiomas con nivel entre
-  paréntesis. *(A revisar.)*
-- **Contacto:** sin teléfono ni dirección, aunque el Checklist pide teléfono:
-  la web es pública y la política de datos de `CLAUDE.md` tiene prioridad.
+- **Habilidades e idiomas.** Las habilidades se listan por categoría, sin
+  niveles. Los idiomas tienen nivel entre paréntesis y van en una sección propia.
+  Desarrollo agrupa habilidades en Lenguajes, Frameworks y herramientas, Bases
+  de datos, Otros y Diseño y fabricación, y pone Habilidades antes que Educación.
+  Cada versión en inglés conserva su orden y traduce los encabezados, incluido
+  «Summary» para el perfil. *(A revisar.)*
+- **Contacto.** Incluye ciudad, email, LinkedIn y GitHub, sin teléfono ni
+  dirección. El Checklist de MIT pide teléfono, pero la web es pública y la
+  política de datos de `CLAUDE.md` tiene prioridad.
 - **Fechas:** en los estudios en curso va el egreso previsto ("Egreso
-  previsto: 2030" / "Expected 2030"), por ahora sin mes.
-- **Sin JS** en las páginas. La web ya no es el mismo documento que el PDF (ver "Web").
-- **Web:** la web es una portada con diseño propio; el documento imprimible (PDF y Word) sigue las reglas de MIT.
-- **Avance de carrera ("9 de 62 materias"):** solo en el CV académico. En los
-  resumes no va: pone el foco en lo que falta, y MIT pide la fecha de egreso
-  esperado, que la reemplaza cuando exista.
+  previsto: 2029" / "Expected 2029"), por ahora sin mes.
+- **[P] Certificaciones.** El FCE va en una sección propia de una línea al final
+  de los resumes (PDF y Word), después de Idiomas, y en Certificaciones del CV
+  académico.
+- **Web.** La portada tiene diseño propio. Las páginas no llevan JavaScript. El
+  documento imprimible (PDF y Word) sigue las reglas de MIT.
+- **Avance de carrera.** «N de M materias aprobadas» figura en la línea de
+  cada carrera en curso de los resumes (PDF y Word), en el CV académico y en
+  la franja de cifras de la portada. Es una excepción [P] a la preferencia de
+  MIT por la fecha de egreso esperado, que se mantiene junto a la institución.
 - **Ingeniería Mecánica UTN en los resumes:** fundida en la entrada de la UCA
   ("Incluye estudios previos…"), para que se lea como transferencia y no como
   abandono. En el CV académico, entrada propia.
@@ -212,7 +225,7 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
 - **Materias relevantes:** pocas y sin repetir la misma materia en dos
   entradas del mismo resume.
 - **CV académico:** sin "Áreas de interés" hasta tener intereses de
-  investigación concretos; el FCE va también en Certificaciones.
+  investigación concretos. Ver la decisión sobre Certificaciones para el FCE.
 
 ## 9. Contradicciones resueltas
 

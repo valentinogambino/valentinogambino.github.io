@@ -54,17 +54,19 @@ PDF.
 
 ### Resume (sample MIT 2025 "UG Resume with Projects")
 
-- Nombre centrado en negrita, de 16pt. Debajo, una línea centrada: ciudad ·
-  email · LinkedIn (si existe).
+- Nombre centrado en negrita, de 16pt. Debajo, contacto centrado con ciudad,
+  email, LinkedIn y GitHub.
 - Títulos de sección a todo el ancho, en mayúsculas y negrita, con una regla de
   1px debajo. Sin columnas: es la regla de ATS de MIT.
-- Entrada: "**Institución** | Lugar" con la fecha en cursiva a la derecha;
-  debajo, el título en cursiva; después, avance, detalle y promedio en una
-  línea, y "**Materias relevantes:** …".
-- Habilidades: una línea por categoría, "**Categoría:** a, b, c", con sangría
-  francesa. La última línea es "**Idiomas:**", con el nivel entre paréntesis.
-- Orden de secciones: Educación, Experiencia, Proyectos, Habilidades técnicas
-  e idiomas. Las vacías no aparecen.
+- En Educación, la institución comparte línea con la fecha. Siguen la
+  ubicación y el título con el avance si la carrera está en curso. El detalle,
+  el promedio, la nota de estudios previos y las materias van debajo.
+- Habilidades con sangría francesa por categoría. Idiomas en su propia
+  sección, con el nivel entre paréntesis.
+- Ingeniería sigue Perfil, Educación, Experiencia, Proyectos, Habilidades
+  técnicas, Idiomas y Certificaciones. Desarrollo sigue Perfil, Habilidades
+  técnicas, Proyectos, Experiencia, Educación, Idiomas y Certificaciones.
+  Se muestran las secciones con contenido.
 
 ### CV (Sample CVs del Career Handbook)
 
@@ -80,10 +82,10 @@ PDF.
 
 - Cuerpo 11pt en pantalla y en PDF. MIT pide entre 10 y 12pt: nunca bajar
   de 10.
-- Márgenes de 0.75in en A4 y en Carta (MIT: entre 0.5 y 1in).
+- Márgenes de 0.75in en A4 y en Carta. Los laterales del resume A4 son de
+  0.625in en PDF y Word (MIT: entre 0.5 y 1in).
 - La fecha a la derecha nunca se corta ni baja de línea; si el texto de la
-  izquierda es largo, se corta él. Si eso hace que la prueba ATS falle, se
-  acorta el texto.
+  izquierda es largo, se redistribuye el contenido en las líneas siguientes.
 - La página del CV académico (local), por debajo de 40rem, pierde la sombra y
   usa 16px de margen lateral con `env(safe-area-inset-*)`. Tiene que entrar a
   402px sin scroll horizontal.
@@ -104,9 +106,18 @@ Estilo "Editorial suizo", mobile-first: la base es para 402px y crece con
 
 ### Tokens
 
-- `--bg` #FAFAF7, `--ink` #111111, `--soft` #5A5A55 (texto secundario),
-  `--body` #3A3A36, `--rule-soft` #D8D8D2 (separadores de las cifras),
-  `--accent` #C8361E.
+| Token | Claro | Oscuro |
+|---|---|---|
+| `--bg` | #FAFAF7 | #171715 |
+| `--ink` | #111111 | #FAFAF7 |
+| `--soft` (texto secundario) | #5A5A55 | #B8B8B0 |
+| `--body` | #3A3A36 | #D8D8D2 |
+| `--rule-soft` (separadores decorativos de las cifras) | #D8D8D2 | #454541 |
+| `--accent` | #C8361E | #FF8069 |
+
+- `@media (prefers-color-scheme: dark)` aplica los tokens oscuros. Los
+  metadatos `theme-color` siguen la misma preferencia. La impresión de la
+  portada aplica tinta negra sobre fondo blanco.
 - Tipografía: Archivo (Google Fonts, 400/500/600/800, `display=swap`), con
   Arial y sans-serif de respaldo. Nombre en 800 con `clamp(2.25rem, 11.5vw, 7.5rem)`
   y tracking -0.04em; rótulos de sección y eyebrow en 600, mayúsculas, 0.08em.
@@ -115,10 +126,10 @@ Estilo "Editorial suizo", mobile-first: la base es para 402px y crece con
 
 ### Contraste (WCAG AA)
 
-- Acento sobre fondo: 5.02:1 (pasa 4.5:1, así que sirve también para texto chico
-  como el eyebrow y el hover). No hace falta una variante más oscura.
-- Texto sobre fondo: tinta 18.06:1, gris 6.63:1. Texto claro sobre el acento
-  (hover de botones): 5.02:1.
+- Tinta, texto secundario y cuerpo sobre el fondo en claro dan 18.06:1,
+  6.63:1 y 10.92:1. En oscuro dan 17.17:1, 8.99:1 y 12.54:1.
+- El par acento y fondo da 5.02:1 en claro y 7.30:1 en oscuro. Se usa para
+  el rótulo del hero, los estados hover y el texto invertido de los botones.
 - Foco visible: contorno de 3px en el acento.
 
 ### Componentes y breakpoints
@@ -128,7 +139,7 @@ Estilo "Editorial suizo", mobile-first: la base es para 402px y crece con
   y la nav pasan a dos filas; todos los links miden al menos 44px de alto. Solo
   aparecen las secciones que existen.
 - Hero: eyebrow en acento, nombre en dos líneas, bajada de 34ch, botón negro
-  (descargar PDF), botón con borde (email) y link a LinkedIn si existe. Desde
+  (descargar PDF), botón con borde (email) y enlaces a LinkedIn y GitHub. Desde
   1024px es una grilla de 12 columnas (bajada en 7, botones en 4).
 - Cifras: lista de 2×2 hasta 1023px, 4 columnas desde 1024px. Salen de
   `documents.<id>.stats`; una cifra sin dato no se muestra.

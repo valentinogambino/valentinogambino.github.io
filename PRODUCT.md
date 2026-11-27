@@ -45,7 +45,8 @@ aparecen primero.
 
 ## Evidence on Hand
 
-Todo el contenido de `data/cv.json` sale de `fuentes/` (gitignored): analítico
+El contenido de `data/cv.json` sale de confirmaciones del dueño y de
+`fuentes/` (gitignored): analítico
 del IPS, plan de la UCA con equivalencias, estado académico de la TUP,
 preanalítico de UTN Ingeniería Mecánica, Statement of Results del FCE y la
 captura del perfil de Techint. No hay experiencia laboral, proyectos
@@ -60,7 +61,7 @@ documentados, premios ni otras certificaciones: no se inventan.
 3. Lo que lee el ATS es lo que ve la persona, y una prueba lo verifica en cada
    build.
 4. Público por diseño, privado por defecto: solo nombre, email, ciudad,
-   LinkedIn, estudios, habilidades e idiomas.
+   LinkedIn, GitHub, perfil, estudios, habilidades e idiomas.
 
 ## Accessibility & Inclusion
 
