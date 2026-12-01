@@ -3,3 +3,4 @@ fuentes/
 *.bak
 local/
 .cv-build-*/
+scripts/check-sensible.local.json

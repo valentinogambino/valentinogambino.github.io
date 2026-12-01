@@ -2,6 +2,8 @@
 // este archivo es público, así que no puede contener lo que intenta proteger.
 //   node scripts/check-sensible.mjs            revisa docs/, local/ y data/
 //   node scripts/check-sensible.mjs --staged   revisa lo que está en el índice de git (hook pre-commit)
+// Los patrones propios de la persona (prefijo de ciudad, año, calle, etc.) viven en
+// scripts/check-sensible.local.json, ignorado por git; ver check-sensible.local.example.json.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -14,15 +16,30 @@ const TEXT_EXT = new Set(['.html', '.css', '.json', '.md', '.mjs', '.js', '.txt'
 // Números de documento y teléfonos: aplican a cualquier archivo de texto.
 const NUMBER_PATTERNS = [
   ['número tipo DNI', /\b\d{1,2}\.\d{3}\.\d{3}\b|\b\d{8}\b/],
-  ['patrón local', /(?!)/],
-  ['patrón local', /(?!)/],
+  ['teléfono', /(?:\+?54[\s-]?)?(?:9[\s-]?)?\b\d{3,4}[\s-]\d{3}[\s-]?\d{4}\b|\b\d{10}\b/],
 ];
 // Palabras que solo tienen sentido en un documento personal: aplican al contenido publicable.
 const WORD_PATTERNS = [
-  ['patrón local', /(?!)/],
+  ['domicilio', /domicilio|\bcalle\b/i],
   ['documento', /\bD\.?N\.?I\b|documento de identidad/i],
   ['nacimiento', /nacid[oa] el|fecha de nacimiento|date of birth/i],
 ];
+
+// Patrones propios de la persona, desde un JSON local ignorado por git:
+// { "numberPatterns": [{ "label": "...", "regex": "...", "flags": "" }], "wordPatterns": [...] }
+const LOCAL_CONFIG = join(ROOT, 'scripts', 'check-sensible.local.json');
+function loadLocalPatterns() {
+  if (!existsSync(LOCAL_CONFIG)) {
+    console.log('check-sensible: sin scripts/check-sensible.local.json, corre solo con los patrones genéricos');
+    return { numbers: [], words: [] };
+  }
+  const cfg = JSON.parse(readFileSync(LOCAL_CONFIG, 'utf8'));
+  const compile = (list = []) => list.map((p) => [p.label || 'patrón local', new RegExp(p.regex, p.flags || '')]);
+  return { numbers: compile(cfg.numberPatterns), words: compile(cfg.wordPatterns) };
+}
+const LOCAL = loadLocalPatterns();
+NUMBER_PATTERNS.push(...LOCAL.numbers);
+WORD_PATTERNS.push(...LOCAL.words);
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
