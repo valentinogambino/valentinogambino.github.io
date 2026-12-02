@@ -118,7 +118,7 @@ Estilo "Editorial suizo", mobile-first: la base es para 402px y crece con
 - `@media (prefers-color-scheme: dark)` aplica los tokens oscuros. Los
   metadatos `theme-color` siguen la misma preferencia. La impresión de la
   portada aplica tinta negra sobre fondo blanco.
-- Tipografía: Archivo (Google Fonts, 400/500/600/800, `display=swap`), con
+- Tipografía: Archivo autoalojada (400/500/600/800, woff2 subset latin en `docs/fonts/` con su licencia OFL, `@font-face` en `styles.css`, `display=swap`, preload de 400 y 800), con
   Arial y sans-serif de respaldo. Nombre en 800 con `clamp(2.25rem, 11.5vw, 7.5rem)`
   y tracking -0.04em; rótulos de sección y eyebrow en 600, mayúsculas, 0.08em.
 - Márgenes laterales: 20px (base), 28px desde 600, 32px desde 1024, siempre con
@@ -160,7 +160,15 @@ Estilo "Editorial suizo", mobile-first: la base es para 402px y crece con
   skip link, `lang` correcto, `prefers-reduced-motion` respetado.
 - `@media print` mínimo: negro sobre blanco, sin nav ni botones. Los PDF
   oficiales no salen de esta hoja.
-- Versión indexable: canonical, hreflang es/en/x-default, Open Graph, Twitter
-  card `summary` (sin imagen), JSON-LD `Person` (sin email ni teléfono) y
-  favicon SVG "VG". La versión Desarrollo lleva `noindex`, canonical y hreflang,
-  pero no Open Graph ni JSON-LD.
+- Versión indexable: canonical, hreflang es/en/x-default, Open Graph con imagen
+  (`docs/og.png`, 1200x630, tipográfica: nombre y titular en Archivo sobre fondo
+  claro con filete rojo, sin foto; la genera el build con Edge headless), Twitter
+  card `summary_large_image`, JSON-LD `Person` (sin email ni teléfono) y
+  favicon SVG "VG". La versión Desarrollo lleva `noindex`, canonical, hreflang y
+  los mismos tags Open Graph (se comparte por link), pero no JSON-LD.
+- `docs/404.html`: página propia en español con el mismo estilo (encabezado,
+  titular grande, botón "Ir al resume"), rutas absolutas a CSS y favicon, sin JS,
+  claro y oscuro por `prefers-color-scheme`, `noindex`.
+- `docs/robots.txt` (permite todo y declara el sitemap) y `docs/sitemap.xml`
+  (solo `/resume/` y `/resume/en/`). La raíz redirige a `/resume/` con
+  meta refresh y canonical, sin `noindex`.
