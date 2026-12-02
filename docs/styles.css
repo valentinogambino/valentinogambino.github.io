@@ -2,6 +2,12 @@
    crece con min-width 600 / 768 / 1024 / 1280. El PDF y el Word no usan esta hoja:
    siguen el formato MIT de print.css. */
 
+/* Archivo autoalojada (subset latin, fontsource, licencia OFL en fonts/OFL.txt). */
+@font-face { font-family: Archivo; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/archivo-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Archivo; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/archivo-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: Archivo; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/archivo-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: Archivo; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/archivo-latin-800-normal.woff2) format('woff2'); }
+
 :root {
   --bg: #FAFAF7;
   --ink: #111111;

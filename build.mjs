@@ -4,7 +4,7 @@
 // Cada documento sale en ES y EN, en HTML y en PDF A4 y Carta.
 //   node build.mjs           HTML + PDF + test ATS
 //   node build.mjs --no-pdf  solo HTML (más rápido mientras se edita)
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, rmSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -269,8 +269,11 @@ const webSections = {
   },
 };
 
+const OG_URL = `${cv.siteUrl}og.png`;
+const OG_ALT = `${cv.name}. ${cv.labels.es.web.lead.ing}`;
+
 // Metadatos para buscadores y redes (Open Graph, Twitter) y el JSON-LD Person (sin email ni teléfono).
-// Solo en documentos indexables: la versión Desarrollo se comparte por link y lleva noindex.
+// Los tags sirven también a la versión Desarrollo (se comparte por link); el JSON-LD, solo a los indexables.
 function webSeo(doc, lang, L, { title, description }) {
   const url = (l) => cv.siteUrl + doc.path + (l === 'en' ? 'en/' : '');
   const other = lang === 'es' ? 'en' : 'es';
@@ -278,7 +281,9 @@ function webSeo(doc, lang, L, { title, description }) {
   const tags = [
     og('og:type', 'website'), og('og:site_name', cv.name), og('og:title', title), og('og:description', description),
     og('og:url', url(lang)), og('og:locale', L.web.locale), og('og:locale:alternate', cv.labels[other].web.locale),
-    '<meta name="twitter:card" content="summary">',
+    og('og:image', OG_URL), og('og:image:width', '1200'), og('og:image:height', '630'), og('og:image:alt', OG_ALT),
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:image" content="${esc(OG_URL)}">`,
     `<meta name="twitter:title" content="${esc(title)}">`, `<meta name="twitter:description" content="${esc(description)}">`,
   ];
   const schools = [...new Set(Object.values(cv.education).map((e) => t(e.institution, lang)))];
@@ -348,7 +353,8 @@ ${html}
   const lead = W.lead[key];
   const title = `${cv.name} — ${L.kind[doc.kind]}${L.variant[key]}`;
   const description = `${cv.name}. ${lead}`;
-  const seo = doc.index ? webSeo(doc, lang, L, { title, description }) : { tags: [], jsonld: '' };
+  const seo = webSeo(doc, lang, L, { title, description });
+  if (!doc.index) seo.jsonld = '';
   const vars = {
     lang, root, title, description,
     meta: [meta, ...seo.tags].join('\n'),
@@ -362,6 +368,80 @@ ${html}
   };
   const raw = new Set(['meta', 'jsonld', 'nav', 'name', 'actions', 'stats', 'sections']);
   return webTemplate.replace(/\{\{(\w+)\}\}/g, (_, k) => (raw.has(k) ? vars[k] : esc(vars[k])));
+}
+
+// ---------- 404 e imagen Open Graph ----------
+
+// 404 propio: rutas absolutas (se sirve desde cualquier URL inexistente), sin JS.
+function render404() {
+  const root = WEB_ROOT + cv.home;
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Página no encontrada — ${esc(cv.name)}</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171715" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site-head">
+<div class="wrap">
+<div class="bar">
+<a class="brand" href="${root}">${esc(cv.name)}</a>
+</div>
+</div>
+</header>
+<main>
+<div class="wrap">
+<section class="hero">
+<p class="eyebrow">Error 404</p>
+<h1><span>Página</span> <span>no encontrada</span></h1>
+<p class="lead">La dirección no existe o cambió de lugar.</p>
+<div class="actions">
+<a class="btn btn-solid" href="${root}"><span>Ir al resume</span> ${ARROW_RIGHT}</a>
+</div>
+</section>
+</div>
+</main>
+</body>
+</html>
+`;
+}
+
+// Imagen 1200x630 tipográfica (nombre y titular, sin foto) en estilo suizo, impresa con Edge headless.
+function makeOgImage() {
+  const edge = EDGE_PATHS.find(existsSync);
+  if (!edge) throw new Error('No encontré Microsoft Edge para generar la imagen og.');
+  const tmp = mkdtempSync(join(ROOT, '.cv-build-'));
+  try {
+    const fontUrl = (w) => pathToFileURL(join(ROOT, `src/fonts/archivo-latin-${w}-normal.woff2`)).href;
+    const [first, ...rest] = cv.name.split(' ');
+    const html = `<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: A; font-weight: 400; src: url(${fontUrl(400)}); }
+@font-face { font-family: A; font-weight: 800; src: url(${fontUrl(800)}); }
+html, body { margin: 0; width: 1200px; height: 630px; background: #FAFAF7; color: #111; font-family: A, Arial, sans-serif; overflow: hidden; }
+.box { box-sizing: border-box; width: 1200px; height: 630px; padding: 64px 72px; border-top: 16px solid #C8361E; display: flex; flex-direction: column; justify-content: space-between; }
+h1 { margin: 0; font-size: 132px; line-height: 0.95; font-weight: 800; letter-spacing: -0.04em; }
+h1 span { display: block; }
+p { margin: 0; max-width: 900px; font-size: 38px; line-height: 1.3; }
+.rule { border-top: 2px solid #111; padding-top: 28px; }
+</style><div class="box"><h1><span>${esc(first)}</span><span>${esc(rest.join(' '))}</span></h1><div class="rule"><p>${esc(cv.labels.es.web.lead.ing)}</p></div></div>`;
+    const file = join(tmp, 'og.html');
+    writeFileSync(file, html);
+    const png = join(OUT.publish, 'og.png');
+    execFileSync(edge, ['--headless=new', '--disable-gpu', `--user-data-dir=${join(tmp, 'edge')}`, '--hide-scrollbars',
+      '--force-device-scale-factor=1', '--window-size=1200,630', '--virtual-time-budget=5000',
+      `--screenshot=${png}`, pathToFileURL(file).href], { stdio: 'ignore', env: { ...process.env, TEMP: tmp, TMP: tmp } });
+    if (!existsSync(png)) throw new Error('Edge no generó og.png');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
+  }
 }
 
 function render(key, lang) {
@@ -495,19 +575,36 @@ copyFileSync(join(ROOT, 'src/styles.css'), join(OUT.publish, 'styles.css'));
 copyFileSync(join(ROOT, 'src/favicon.svg'), join(OUT.publish, 'favicon.svg'));
 copyFileSync(join(ROOT, 'src/print.css'), join(OUT.local, 'styles.css'));
 writeFileSync(join(OUT.publish, '.nojekyll'), '');
+mkdirSync(join(OUT.publish, 'fonts'));
+for (const f of readdirSync(join(ROOT, 'src/fonts'))) copyFileSync(join(ROOT, 'src/fonts', f), join(OUT.publish, 'fonts', f));
 // La raíz del sitio queda para el portfolio; mientras tanto redirige al resume.
 writeFileSync(join(OUT.publish, 'index.html'), `<!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <title>${esc(cv.name)}</title>
-<meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0; url=${esc(cv.home)}">
 <link rel="canonical" href="${esc(cv.siteUrl + cv.home)}">
 </head>
 <body><p><a href="${esc(cv.home)}">${esc(cv.name)}</a></p></body>
 </html>
 `);
+
+// robots.txt y sitemap.xml: solo las portadas indexables (Desarrollo lleva noindex y no se lista).
+const indexable = Object.values(cv.documents).filter((d) => d.publish && d.index);
+const sitemapUrls = indexable.flatMap((d) => LANGS.map((l) => cv.siteUrl + d.path + (l === 'en' ? 'en/' : '')));
+writeFileSync(join(OUT.publish, 'robots.txt'), `User-agent: *
+Allow: /
+
+Sitemap: ${cv.siteUrl}sitemap.xml
+`);
+writeFileSync(join(OUT.publish, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls.map((u) => `<url><loc>${esc(u)}</loc></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(join(OUT.publish, '404.html'), render404());
+makeOgImage();
 
 const pages = [];
 for (const key of Object.keys(cv.documents)) {
