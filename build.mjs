@@ -537,7 +537,10 @@ ${html}
 function printPdf(htmlFile, paper, pdfFile, tmp, kind) {
   const edge = EDGE_PATHS.find(existsSync);
   if (!edge) throw new Error('No encontré Microsoft Edge para generar los PDF.');
-  const margins = kind === 'resume' && paper === 'a4' ? ' margin-left: 0.625in; margin-right: 0.625in;' : '';
+  // Resumes: A4 a 0,625" en los laterales (arriba y abajo quedan en 0,75" de print.css);
+  // Carta a 0,625" en los cuatro lados. El CV académico no se toca (0,75" de print.css).
+  const margins = kind !== 'resume' ? ''
+    : paper === 'a4' ? ' margin-left: 0.625in; margin-right: 0.625in;' : ' margin: 0.625in;';
   const page = readFileSync(htmlFile, 'utf8').replace('<head>',
     `<head>\n<base href="${pathToFileURL(dirname(htmlFile)).href}/">`)
     .replace('</head>', `<style>@page { size: ${PAPERS[paper]};${margins} }</style>\n</head>`);

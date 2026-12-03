@@ -82,8 +82,9 @@ PDF.
 
 - Cuerpo 11pt en pantalla y en PDF. MIT pide entre 10 y 12pt: nunca bajar
   de 10.
-- Márgenes de 0.75in en A4 y en Carta. Los laterales del resume A4 son de
-  0.625in en PDF y Word (MIT: entre 0.5 y 1in).
+- Márgenes de 0.75in arriba y abajo en A4 y de 0.75in en los cuatro lados del
+  CV académico. En los resumes, los laterales de A4 son de 0.625in y Carta usa
+  0.625in en los cuatro lados, en PDF y Word (MIT: entre 0.5 y 1in).
 - La fecha a la derecha nunca se corta ni baja de línea; si el texto de la
   izquierda es largo, se redistribuye el contenido en las líneas siguientes.
 - La página del CV académico (local), por debajo de 40rem, pierde la sombra y
