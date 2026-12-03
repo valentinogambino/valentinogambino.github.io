@@ -154,10 +154,10 @@
       "end": "2025",
       "progress": null,
       "gpa": 7.86,
-      "detail": { "es": "7 materias aprobadas, acreditadas por equivalencia en Ingeniería Industrial.", "en": "7 courses passed, credited toward Industrial Engineering." },
+      "detail": { "es": "7 materias aprobadas, que cuentan como aprobadas de Ingeniería Industrial por equivalencia.", "en": "7 courses passed, counted as passed in Industrial Engineering by equivalency." },
       "mergedNote": {
-        "es": "Incluye estudios previos de Ingeniería Mecánica (Universidad Tecnológica Nacional, 2024–2025): 7 materias acreditadas, promedio 7,86/10.",
-        "en": "Includes previous Mechanical Engineering studies (National Technological University, 2024–2025): 7 courses credited, GPA 7.86/10."
+        "es": "Incluye 7 materias aprobadas por equivalencia de Mecánica (Universidad Tecnológica Nacional, 2024–2025, promedio 7,86/10).",
+        "en": "Includes 7 courses passed by equivalency from Mechanical (National Technological University, 2024–2025, GPA 7.86/10)."
       },
       "coursework": {
         "ing": { "es": ["Ingeniería Mecánica I", "Física I", "Análisis Matemático I"], "en": ["Mechanical Engineering I", "Physics I", "Calculus I"] },

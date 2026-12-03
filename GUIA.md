@@ -223,8 +223,10 @@ Se usan cuando se incorporen; ver Pendientes en `CLAUDE.md`.
   la franja de cifras de la portada. Es una excepción [P] a la preferencia de
   MIT por la fecha de egreso esperado, que se mantiene junto a la institución.
 - **Ingeniería Mecánica UTN en los resumes:** fundida en la entrada de la UCA
-  ("Incluye estudios previos…"), para que se lea como transferencia y no como
-  abandono. En el CV académico, entrada propia.
+  ("Incluye 7 materias aprobadas por equivalencia de Ingeniería Mecánica…"),
+  para que se lea como transferencia y no como abandono. Las 7 materias cuentan
+  dentro de las aprobadas de la UCA (el avance de la UCA no cambia). En el CV
+  académico, entrada propia.
 - **Orden de formación por documento:** cada resume pone primero el título
   relevante para el puesto (Desarrollo: TUP primero), aunque no sea el más
   reciente ("sections listed in order of importance to the employer").
