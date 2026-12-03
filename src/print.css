@@ -136,5 +136,9 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .doc { max-width: none; margin: 0; padding: 0; box-shadow: none; }
   .doc a:hover { text-decoration: none; }
   .entry, .doc-cv .sec h2 { break-inside: avoid; }
+  /* La entrada de Certificaciones (el FCE, de dos líneas) se partía entre páginas en
+     Carta: Edge headless ignora break-inside en un párrafo dentro del grid del CV. Como
+     inline-block de ancho completo es atómico y no se fragmenta. */
+  .doc-cv .sec:last-child p { display: inline-block; width: 100%; }
   .sec h2 { break-after: avoid; }
 }

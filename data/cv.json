@@ -70,7 +70,7 @@
       "educationOrder": ["uca", "tup", "utnMec", "ips"],
       "progress": true,
       "coursework": "all",
-      "skillOrder": ["cad", "manufacturing", "programming", "data", "office"]
+      "skillOrder": ["cad", "manufacturing", "electrical", "programming", "data", "office"]
     }
   },
 
