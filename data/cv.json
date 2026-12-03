@@ -26,7 +26,7 @@
       "educationMerge": { "utnMec": "uca" },
       "progress": true,
       "coursework": "ing",
-      "skillOrder": ["cad", "manufacturing", "programming", "data", "office"],
+      "skillOrder": ["cad", "manufacturing", "electrical", "programming", "data", "office"],
       "counterpart": "dev",
       "stats": [
         { "kind": "progress", "education": "uca" },
@@ -183,11 +183,11 @@
   "skills": {
     "languagesDev": {
       "label": { "es": "Lenguajes", "en": "Programming Languages" },
-      "items": ["Python", "JavaScript", "C/C++", "HTML/CSS", "Bash"]
+      "items": ["Python", "JavaScript", "TypeScript", "C/C++", "HTML/CSS", "Bash"]
     },
     "toolsDev": {
       "label": { "es": "Frameworks y herramientas", "en": "Frameworks and Tools" },
-      "items": ["Node.js", "Next.js", "Tailwind CSS", "Git/GitHub", "Docker", "Linux"]
+      "items": ["Node.js", "React", "Next.js", "Tailwind CSS", "Git/GitHub", "CI/CD (GitHub Actions)", "Docker", "Linux"]
     },
     "databasesDev": {
       "label": { "es": "Bases de datos", "en": "Databases" },
@@ -216,14 +216,23 @@
         { "es": "CNC / código G", "en": "CNC / G-code" },
         { "es": "mecanizado manual (torno, fresadora, soldadura)", "en": "manual machining (lathe, milling, welding)" },
         { "es": "circuitos neumáticos e hidráulicos (FluidSIM)", "en": "pneumatic and hydraulic circuits (FluidSIM)" },
-        "Mach4", "Arduino"
+        "Mach4", "ESP32"
+      ]
+    },
+    "electrical": {
+      "label": { "es": "Electricidad y electrónica", "en": "Electrical and Electronics" },
+      "items": [
+        { "es": "circuitos de CC y CA", "en": "DC and AC circuits" },
+        { "es": "comandos eléctricos", "en": "motor control circuits" },
+        { "es": "electrónica básica y soldadura", "en": "basic electronics and soldering" },
+        { "es": "esquemas eléctricos", "en": "electrical schematics" }
       ]
     },
     "programming": {
       "label": { "es": "Programación", "en": "Programming" },
       "items": [
-        "Python", "JavaScript", "HTML/CSS", "Git/GitHub", "Linux/Bash", "C/C++", "Node.js", "Next.js",
-        "Tailwind CSS", "Docker",
+        "Python", "JavaScript", "TypeScript", "HTML/CSS", "Git/GitHub", "CI/CD (GitHub Actions)", "Linux/Bash",
+        "C/C++", "Node.js", "React", "Next.js", "Tailwind CSS", "Docker",
         { "es": "desarrollo asistido por IA (Claude Code)", "en": "AI-assisted development (Claude Code)", "only": ["dev"] }
       ]
     },
